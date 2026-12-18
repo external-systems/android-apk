@@ -73,18 +73,25 @@
   const table = $("lock-results");
   if (table) {
     const row = (name, expect, run) => ({name, expect, run});
+    const image = (url) =>
+      new Promise((resolve) => {
+        const img = new Image();
+        img.onload = () => resolve(true);
+        img.onerror = () => resolve(false);
+        img.src = `${url}${url.includes("?") ? "&" : "?"}t=${Date.now()}`;
+      });
     const tests = [
       row("This site, fetch()", "works", () =>
         fetch("index.html", {cache: "no-store"}).then((r) => r.ok)),
       row("api.github.com, fetch()", "blocked", () =>
         fetch("https://api.github.com/zen", {cache: "no-store"}).then((r) => r.ok)),
       row("github.githubassets.com, image", "blocked", () =>
-        new Promise((resolve) => {
-          const img = new Image();
-          img.onload = () => resolve(true);
-          img.onerror = () => resolve(false);
-          img.src = `https://github.githubassets.com/favicons/favicon.png?${Date.now()}`;
-        })),
+        image("https://github.githubassets.com/favicons/favicon.png")),
+      // The one exception: images (only) from the image host.
+      row("img.shields.io, image (badge)", "works", () =>
+        image("https://img.shields.io/badge/locked-down-d97757")),
+      row("img.shields.io, fetch()", "blocked", () =>
+        fetch("https://img.shields.io/badge/locked-down-d97757", {cache: "no-store"}).then((r) => r.ok)),
     ];
 
     $("lock-run").addEventListener("click", async () => {

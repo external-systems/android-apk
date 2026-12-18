@@ -15,6 +15,9 @@
   appName,
   startUrl,
   allowedHosts ? [],
+  # Hosts the allowed pages may embed images from (badges, say). Images
+  # only: a link or a frame to them stays blocked.
+  imageHosts ? [],
   versionCode,
   versionName,
   # Signing: an Android update must carry the first install's signature.
@@ -52,6 +55,8 @@
         <string name="start_url">${lib.escapeXML startUrl}</string>
         <string-array name="allowed_hosts">
     ${lib.concatMapStrings (h: "        <item>${lib.escapeXML h}</item>\n") hosts}    </string-array>
+        <string-array name="image_hosts">
+    ${lib.concatMapStrings (h: "        <item>${lib.escapeXML h}</item>\n") imageHosts}    </string-array>
         <string name="blocked_page">Blocked: %1$s is outside this app</string>
         <string name="blocked_download">Downloads are turned off in this app</string>
         <string name="blocked_picker">No file picker is allowed on this device</string>
@@ -114,7 +119,7 @@ in
       runHook postInstall
     '';
 
-    passthru = {inherit appId hosts startUrl;};
+    passthru = {inherit appId hosts imageHosts startUrl;};
 
     meta = {
       description = "${appName}: ${startUrl} in a locked-down Android WebView";

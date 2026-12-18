@@ -22,9 +22,18 @@ kiosk too: no other app opens.
   <p><img id="cam-photo" alt="" style="width: 100%; max-width: 480px; border-radius: 6px;"></p>
 </div>
 
-The first time, Android asks to allow the camera. MDMesh can grant it
-ahead of time: in the configuration, under the app's **Permissions**,
-set **Camera** to **Grant**.
+Who allows the camera:
+
+- **In MDMesh kiosk mode** (agent 0.6.0 or later): MDMesh's agent
+  answers the app's permission request itself, so the camera starts
+  without a prompt.
+- **Outside kiosk**: Android asks once, **Allow** or **Don't allow**.
+- **Grant it ahead of time**: MDMesh 0.6 can set **Grant** per app, but
+  only for an app added with **Upload a file**. MDMesh reads the
+  permissions out of the uploaded APK, and then shows **Permissions · N
+  available** under the app in the configuration (set to **Install**).
+  An app added with **Use a link** gets no such section, so the console
+  offers only the install choice (Install, Hide, Remove).
 
 ## 2. Photo input
 
