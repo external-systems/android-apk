@@ -1,0 +1,51 @@
+# Camera
+
+<p><strong data-where>Checking where this page runs…</strong></p>
+
+Two ways a web page can use the phone's camera. Both work inside the
+wrapper app. A driver app needs one of them for photos of loads,
+documents or damage.
+
+## 1. Live camera (getUserMedia)
+
+The page asks for the camera and shows a live preview. This works in a
+kiosk too: no other app opens.
+
+<div class="cam-demo" markdown="0">
+  <p>
+    <button id="cam-start" class="md-button md-button--primary" type="button">Start camera</button>
+    <button id="cam-snap" class="md-button" type="button">Take photo</button>
+    <button id="cam-stop" class="md-button" type="button">Stop</button>
+  </p>
+  <p id="cam-status" role="status">Camera off.</p>
+  <video id="cam-video" playsinline muted style="width: 100%; max-width: 480px; background: #141413; border-radius: 6px;"></video>
+  <p><img id="cam-photo" alt="" style="width: 100%; max-width: 480px; border-radius: 6px;"></p>
+</div>
+
+The first time, Android asks to allow the camera. MDMesh can grant it
+ahead of time: in the configuration, under the app's **Permissions**,
+set **Camera** to **Grant**.
+
+## 2. Photo input
+
+A plain HTML file input with `capture`. Android hands it to its own
+picker or camera app.
+
+<div class="cam-demo" markdown="0">
+  <p><input id="cam-file" type="file" accept="image/*" capture="environment"></p>
+  <p><img id="cam-file-photo" alt="" style="width: 100%; max-width: 480px; border-radius: 6px;"></p>
+</div>
+
+!!! warning "In a kiosk, prefer the live camera"
+    The photo input opens another app (the picker or camera). A kiosk
+    only lets its own apps open, so on a kiosk phone the input may do
+    nothing; the app then shows "No file picker is allowed on this
+    device". The live camera above stays inside the app.
+
+## How the app allows it
+
+- The APK asks for one permission for this: `CAMERA`.
+- When the page asks for the camera, the app checks that the page is on
+  `https://android-apk.external.systems`. Any other site is refused.
+- It grants the camera only. Microphone, location and other requests
+  are refused.
