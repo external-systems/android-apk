@@ -1,0 +1,88 @@
+# Build and deploy
+
+## Build the APK
+
+```sh
+nix build .#apk
+ls result/
+# android-apk-demo.apk  android-apk-demo.apk.sha256
+```
+
+`x86_64-linux` only: Google ships the Android build tools for x86_64
+Linux, so there is no `aarch64-linux` APK. `nix flake check` builds it
+too (`checks.apk`), so every PR proves it still builds.
+
+No Gradle and no Android Studio. `android/package.nix` runs the Android
+SDK tools from nixpkgs' `androidenv` in one derivation:
+
+```mermaid
+flowchart LR
+  res["res/ + config.xml"] --> aapt2c["aapt2 compile"] --> aapt2l["aapt2 link"]
+  manifest["AndroidManifest.xml"] --> aapt2l
+  aapt2l --> rjava["R.java"]
+  java["MainActivity.java"] --> javac
+  rjava --> javac --> d8 --> dex["classes.dex"]
+  aapt2l --> apk["base.apk"]
+  dex --> apk --> zipalign --> apksigner --> out["android-apk-demo.apk"]
+```
+
+The Android SDK is unfree and needs Google's SDK license accepted.
+`flake-parts/apk.nix` does that for `androidenv` alone, in its own copy
+of the org nixpkgs; nothing else in the flake allows unfree packages.
+
+## Put it on a phone with MDMesh
+
+1. **Apps → Custom APK → Upload a file**, and drop
+   `result/android-apk-demo.apk`.
+2. Check the details: package `systems.external.androidapk`.
+3. **Add to library**.
+4. In the configuration, set the app to **Install** and tick **Show in
+   kiosk**. For a phone that only runs this app, make it the **Main
+   app** and leave it as the only app shown in kiosk.
+5. Under the app's **Permissions**, set **Camera** to **Grant**.
+6. **Save and apply**.
+
+Each commit gets a higher `versionCode` (the commit time), so a new
+build installs over the old one as an update.
+
+## Signing: the public demo key
+
+Android installs only signed APKs, and an update must carry the same
+signature as the first install.
+
+!!! danger "The demo key is public"
+    `android/signing/demo-only.p12` (password `android-apk-demo`, alias
+    `demo`) is committed on purpose, so every build signs the same way.
+    Anyone can sign an "update" with it. Use it for demos only.
+
+| | |
+|---|---|
+| Certificate | `CN=external-systems android-apk PUBLIC DEMO KEY - DO NOT TRUST` |
+| SHA-256 | `3166b539432f7b58651134333d31bd40ba7f0895fea57d47979cd6269081b960` |
+
+A real app gets its own key, kept in 1Password and loaded through
+varlock at signing time, never committed.
+
+## Wrap another site
+
+`android/package.nix` is a plain function. Call it with another site:
+
+```nix
+pkgs.callPackage (self + /android/package.nix) {
+  inherit (androidPkgs) androidenv;
+  pname = "driver-app";
+  appId = "com.example.driver";       # one per app, never reused
+  appName = "Driver";
+  startUrl = "https://driver.example.com/";
+  allowedHosts = ["login.example.com"]; # extra hosts the app may load
+  versionCode = lib.max 1 self.lastModified;
+  versionName = "1.0";
+  keystore = ...;                     # the app's own key, not the demo key
+  keystorePassword = ...;
+  keyAlias = ...;
+}
+```
+
+The start URL's host is always allowed. Every page, script, image and
+font must come from an allowed host: list each CDN or sign-in site the
+web app needs in `allowedHosts`.

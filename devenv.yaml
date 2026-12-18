@@ -1,0 +1,23 @@
+# devenv CLI entry: devenv shell, auto-activation (devenv hook + devenv
+# allow), devenv up, devenv test, devenv mcp. nixpkgs comes from pkgs at
+# the rev flake.lock holds (checks.lock-sync; fix with `sync-locks`).
+# The input is NOT named `pkgs`: devenv passes every input to devenv.nix
+# as a module argument, so an input called `pkgs` would replace nixpkgs'
+# pkgs ("attribute 'bash' missing").
+inputs:
+  org-pkgs:
+    url: github:external-systems/pkgs/955326d849ab925f91ed60173309ea015e73f93d
+  nixpkgs:
+    follows: org-pkgs/nixpkgs
+  # The org shell's git hooks (fmt on commit), required in every repo
+  # (checks.git-hooks). devenv reads inputs from this file only, so the
+  # repo follows the pkgs pin.
+  git-hooks:
+    follows: org-pkgs/git-hooks
+imports:
+  # The org shell: fmt, check, sync-locks, docs, slides; devenv up serves
+  # docs and slides.
+  - org-pkgs/devenv
+  # Python repos (pyproject.toml + uv.lock): the editable uv2nix venv, uv,
+  # ruff and ty.
+  # - org-pkgs/devenv/python
