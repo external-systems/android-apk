@@ -10,6 +10,7 @@ _: {
         {Camera = "camera.md";}
         {Lockdown = "lockdown.md";}
         {"Build and deploy" = "build.md";}
+        {Tailscale = "tailscale.md";}
       ];
       # The camera and lockdown demos (documentation/docs/javascripts/).
       extra_javascript = ["javascripts/demo.js"];

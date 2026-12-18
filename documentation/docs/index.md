@@ -19,6 +19,8 @@ with JavaScript and the camera on, and nothing else reachable.
   requests to other sites. In the app, each one is blocked.
 - [Build and deploy](build.md): `nix build .#apk`, then upload it to
   MDMesh.
+- [Tailscale](tailscale.md): phones on the tailnet, what a dev laptop
+  can do with them, and wrapping a private site.
 
 ## What the app does
 
