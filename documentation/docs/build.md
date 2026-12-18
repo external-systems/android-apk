@@ -32,8 +32,13 @@ of the org nixpkgs; nothing else in the flake allows unfree packages.
 
 ## Put it on a phone with MDMesh
 
-1. **Apps → Custom APK → Upload a file**, and drop
-   `result/android-apk-demo.apk`.
+1. **Apps → Custom APK**, then either:
+    - **Use a link** (no build needed): the MDMesh server's own nginx
+      serves the APK CI built, at
+      `https://<mdmesh>/apks/android-apk-demo.apk`. Paste the SHA-256
+      from `https://<mdmesh>/apks/android-apk-demo.apk.sha256` (the first
+      64 characters) and the package name below.
+    - **Upload a file**: drop `result/android-apk-demo.apk`.
 2. Check the details: package `systems.external.androidapk`.
 3. **Add to library**.
 4. In the configuration, set the app to **Install** and tick **Show in
@@ -43,7 +48,10 @@ of the org nixpkgs; nothing else in the flake allows unfree packages.
 6. **Save and apply**.
 
 Each commit gets a higher `versionCode` (the commit time), so a new
-build installs over the old one as an update.
+build installs over the old one as an update. On the link route, a new
+commit reaches the MDMesh server with `nix flake update android-apk` in
+home and a deploy; add it in the console as a new version with the new
+checksum.
 
 ## Signing: the public demo key
 
