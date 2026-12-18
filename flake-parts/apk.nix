@@ -28,6 +28,9 @@
       appId = "systems.external.androidapk";
       appName = "Web app demo";
       startUrl = "https://android-apk.external.systems/";
+      # The docs' badge row: images only, so the badges show while a tap on
+      # one (a link to GitHub) stays blocked. shields.io serves only badges.
+      imageHosts = ["img.shields.io"];
       # Each commit is newer than the last, so MDMesh and Android take a
       # new build as an update. Fits Android's int32 until 2038.
       versionCode = lib.max 1 self.lastModified;

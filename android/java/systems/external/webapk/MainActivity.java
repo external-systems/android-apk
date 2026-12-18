@@ -28,6 +28,7 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
 
 /**
@@ -35,15 +36,17 @@ import java.util.Set;
  *
  * <ul>
  *   <li>Only https pages on the allowed hosts load; every other page and every
- *       request to another host (scripts, images, fonts) is refused.</li>
+ *       request to another host (scripts, images, fonts) is refused. The one
+ *       exception: images (never pages) from the image hosts, such as badge
+ *       images from img.shields.io.</li>
  *   <li>No address bar, no new windows, no downloads, no file or content
  *       access, no "Web search" or "Share" on selected text.</li>
  *   <li>JavaScript and DOM storage are on. The camera is offered only to the
  *       allowed hosts, for getUserMedia() and photo inputs.</li>
  * </ul>
  *
- * The start URL and allowed hosts come from res/values/config.xml, which the
- * Nix build writes (android/package.nix).
+ * The start URL, allowed hosts and image hosts come from res/values/config.xml,
+ * which the Nix build writes (android/package.nix).
  */
 public final class MainActivity extends Activity {
     private static final int REQUEST_CAMERA = 1;
@@ -51,6 +54,7 @@ public final class MainActivity extends Activity {
     private static final String VIDEO = PermissionRequest.RESOURCE_VIDEO_CAPTURE;
 
     private final Set<String> allowedHosts = new HashSet<>();
+    private final Set<String> imageHosts = new HashSet<>();
     private WebView web;
     private PermissionRequest pendingCamera;
     private ValueCallback<Uri[]> pendingFile;
@@ -60,6 +64,9 @@ public final class MainActivity extends Activity {
         super.onCreate(state);
         for (String host : getResources().getStringArray(R.array.allowed_hosts)) {
             allowedHosts.add(host.toLowerCase(Locale.ROOT));
+        }
+        for (String host : getResources().getStringArray(R.array.image_hosts)) {
+            imageHosts.add(host.toLowerCase(Locale.ROOT));
         }
 
         web = new WebView(this);
@@ -102,14 +109,37 @@ public final class MainActivity extends Activity {
 
     /** https, an allowed host, the default port. */
     private boolean allowed(Uri uri) {
+        return onHosts(uri, allowedHosts);
+    }
+
+    /** https, one of hosts, the default port. */
+    private static boolean onHosts(Uri uri, Set<String> hosts) {
         if (uri == null || !"https".equalsIgnoreCase(uri.getScheme())) {
             return false;
         }
         String host = uri.getHost();
         int port = uri.getPort();
         return host != null
-                && allowedHosts.contains(host.toLowerCase(Locale.ROOT))
+                && hosts.contains(host.toLowerCase(Locale.ROOT))
                 && (port == -1 || port == 443);
+    }
+
+    /**
+     * An image an allowed page embeds from an image host: a GET that is not a
+     * page (not the main frame) and, when WebView says what it accepts, asks
+     * for an image. A link or a frame to that host stays blocked.
+     */
+    private boolean allowedImage(WebResourceRequest request) {
+        if (request.isForMainFrame() || !"GET".equalsIgnoreCase(request.getMethod())
+                || !onHosts(request.getUrl(), imageHosts)) {
+            return false;
+        }
+        for (Map.Entry<String, String> header : request.getRequestHeaders().entrySet()) {
+            if ("accept".equalsIgnoreCase(header.getKey())) {
+                return header.getValue() != null && header.getValue().startsWith("image/");
+            }
+        }
+        return true;
     }
 
     private void toast(String text) {
@@ -133,7 +163,7 @@ public final class MainActivity extends Activity {
             Uri uri = request.getUrl();
             String scheme = uri.getScheme() == null ? "" : uri.getScheme().toLowerCase(Locale.ROOT);
             // data: and blob: stay in the page (a camera snapshot, say).
-            if (scheme.equals("data") || scheme.equals("blob") || allowed(uri)) {
+            if (scheme.equals("data") || scheme.equals("blob") || allowed(uri) || allowedImage(request)) {
                 return null;
             }
             return new WebResourceResponse("text/plain", "utf-8", 403, "Blocked",

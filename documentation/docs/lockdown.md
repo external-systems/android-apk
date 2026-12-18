@@ -30,7 +30,9 @@ this site, offline, in the page.
 ## Requests from the page
 
 Pages also load scripts, images and data from other sites. The app
-refuses those too.
+refuses those too, with one exception: **images** from `img.shields.io`,
+so the badges on the home page show. Only images: a `fetch()` to it, a
+frame of it, or a tap on a badge (a link to GitHub) is still blocked.
 
 <p>
   <button id="lock-run" class="md-button md-button--primary" type="button">Run the checks</button>
@@ -45,7 +47,7 @@ refuses those too.
 
 | Turned off | How |
 |---|---|
-| Other sites | Pages and requests outside the allowed host are refused (`shouldOverrideUrlLoading`, `shouldInterceptRequest`) |
+| Other sites | Pages and requests outside the allowed host are refused (`shouldOverrideUrlLoading`, `shouldInterceptRequest`); only images from the image hosts (`img.shields.io`) get through |
 | Plain http | Only https loads; cleartext traffic is off |
 | Address bar, tabs | There are none: a single WebView fills the screen |
 | New windows | `window.open` and `target="_blank"` load in the same view, through the same check |

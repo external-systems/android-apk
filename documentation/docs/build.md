@@ -44,7 +44,11 @@ of the org nixpkgs; nothing else in the flake allows unfree packages.
 4. In the configuration, set the app to **Install** and tick **Show in
    kiosk**. For a phone that only runs this app, make it the **Main
    app** and leave it as the only app shown in kiosk.
-5. Under the app's **Permissions**, set **Camera** to **Grant**.
+5. The camera: in kiosk mode MDMesh's agent allows it by itself;
+   outside kiosk Android asks once. Only an uploaded APK also gets a
+   **Permissions** section under the app (MDMesh reads the permissions
+   from the file), where **Camera** can be set to **Grant**. See
+   [Camera](camera.md#1-live-camera-getusermedia).
 6. **Save and apply**.
 
 Each commit gets a higher `versionCode` (the commit time), so a new
@@ -83,6 +87,7 @@ pkgs.callPackage (self + /android/package.nix) {
   appName = "Driver";
   startUrl = "https://driver.example.com/";
   allowedHosts = ["login.example.com"]; # extra hosts the app may load
+  imageHosts = ["img.shields.io"];      # images only, from these hosts
   versionCode = lib.max 1 self.lastModified;
   versionName = "1.0";
   keystore = ...;                     # the app's own key, not the demo key

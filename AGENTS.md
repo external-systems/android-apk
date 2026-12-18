@@ -25,7 +25,7 @@ A demo of a locked-down Android web app built by Nix: `packages.x86_64-linux.apk
 
 ## Rules
 - The demo key in `android/signing/` is public on purpose (owner's decision): demos only. A real app's key lives in 1Password and comes in through varlock at signing time, never in git or the Nix store.
-- The lockdown lives in `MainActivity.java`: keep the host check on navigation (`shouldOverrideUrlLoading`), on every request (`shouldInterceptRequest`) and on camera requests (`onPermissionRequest`). Add a permission to the manifest only with a matching check, and update `lockdown.md` with it.
+- The lockdown lives in `MainActivity.java`: keep the host check on navigation (`shouldOverrideUrlLoading`), on every request (`shouldInterceptRequest`; the only exception is `allowedImage`: images, never pages, from `imageHosts`) and on camera requests (`onPermissionRequest`). Add a permission to the manifest only with a matching check, and update `lockdown.md` with it.
 - Java 8 source with no lambdas: javac compiles against `android.jar`, which has no `LambdaMetafactory`.
 - `versionCode` is the commit time (`self.lastModified`), so each commit updates the installed app; never lower it.
 - Load the `nix-style` skill before editing any `.nix` file.
