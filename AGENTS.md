@@ -2,18 +2,11 @@
 
 A demo of a locked-down Android web app built by Nix: `packages.x86_64-linux.apk` is an APK whose one WebView opens https://android-apk.external.systems (this repo's own docs site) and refuses every other site, with JavaScript and the camera on. It is uploaded to MDMesh as a custom APK. Standalone: nothing consumes it.
 
-## Layout
-- `flake.nix`: consumer-facing inputs (all follow external-systems/pkgs); imports `org-pkgs.flakeModules.default` (treefmt, docs and slides, lock-sync). No dev partition, no `dev/flake.nix`.
-- `flake-parts/`: consumer-facing flake-parts modules, auto-imported (import-tree).
-- `android/`: the app. `package.nix` builds it without Gradle (androidenv's aapt2, javac, d8, zipalign, apksigner); `java/.../MainActivity.java` is the whole app; `AndroidManifest.xml`, `res/`; `signing/demo-only.p12` is the PUBLIC demo key.
-- `flake-parts/apk.nix`: the demo APK (`packages.apk`, `packages.default`, `checks.apk`) and the androidenv nixpkgs that accepts the Android SDK license and allows only androidenv's unfree packages.
-- `documentation/docs/camera.md`, `lockdown.md`, `javascripts/demo.js`: the pages the APK is tested against (camera button, blocked links and requests).
-- `flake-parts/docs.nix`: `docs.*` settings that differ from the org defaults (pkgs' "Docs and slides" page).
-- `devenv.yaml` + `devenv.lock` + `devenv.nix`: the dev shell. The org shell comes from external-systems/pkgs (`org-pkgs/devenv` in devenv.yaml).
-- `vm-tests/`: NixOS VM tests, one `nixosLib.runTest` module per file (flakeModules.vmTests from org-pkgs). Built as `legacyPackages.<system>.vmTests.<name>`, never in `checks`.
-- `documentation/`: MkDocs site (`docs/*.md`) and reveal.js deck (`slides/slides.md`). The MkDocs config and the deck's index.html are generated.
-- `.github/workflows/ci.yml`: the org standard CI, calling the org-ci reusable workflow in external-systems/pkgs. On pushes to `main` only: the Pages deploy and the `<major>.<minor>.<commits>` release tag. Nothing runs on a pull request. Change CI only in pkgs, never here. `.github/rulesets/default.json`: the org branch ruleset (required status `local / flake-check`).
-- `.vscode/`: nixd (Nix language server) settings, resolved from this flake's own inputs and `debug` options; nixd and alejandra come from the devenv shell.
+## Where things are
+- The app: `android/`. `java/.../MainActivity.java` is the whole app; `package.nix` builds it without Gradle (androidenv's aapt2, javac, d8, zipalign, apksigner); `signing/demo-only.p12` is the PUBLIC demo key.
+- The flake side: `flake-parts/apk.nix` (`packages.apk`, `packages.default`, `checks.apk`, and the androidenv nixpkgs that accepts the Android SDK license and allows only androidenv's unfree packages).
+- The pages the APK is tested against: `documentation/docs/camera.md`, `lockdown.md`, `javascripts/demo.js` (camera button, blocked links and requests).
+- The standard files (`flake.nix`, `devenv.*`, `documentation/`, `.github/`, `.vscode/`) are the same in every org repo: `references/flake-standard.md` in the external-systems skill. CI changes are pkgs PRs, never made here.
 
 ## Tool loop
 - The shell is devenv. If `DEVENV_ROOT` is unset, run commands with `devenv shell -- <cmd>`.
