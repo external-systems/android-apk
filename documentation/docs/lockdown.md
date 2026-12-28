@@ -47,7 +47,7 @@ frame of it, or a tap on a badge (a link to GitHub) is still blocked.
 
 | Turned off | How |
 |---|---|
-| Other sites | Pages and requests outside the allowed host are refused (`shouldOverrideUrlLoading`, `shouldInterceptRequest`); only images from the image hosts (`img.shields.io`) get through |
+| Other sites | Pages and requests outside the allowed host are refused (`shouldOverrideUrlLoading`, `shouldInterceptRequest`); only images from the image hosts (`img.shields.io`) get through. Another app can allow whole domains, or any https content inside its pages ([Wrap another site](build.md#wrap-another-site)); this one allows neither |
 | Plain http | Only https loads; cleartext traffic is off |
 | Address bar, tabs | There are none: a single WebView fills the screen |
 | New windows | `window.open` and `target="_blank"` load in the same view, through the same check |

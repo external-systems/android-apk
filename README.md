@@ -11,6 +11,7 @@ A locked-down Android WebView APK, built by Nix, around one public site: the dem
 
 ```sh
 nix build .#apk     # x86_64-linux; result/android-apk-demo.apk
+nix build .#apk-netsam     # result/netsam-bfsapps.apk (pilot)
 ```
 
 Upload `result/android-apk-demo.apk` to MDMesh (Apps → Custom APK). The
