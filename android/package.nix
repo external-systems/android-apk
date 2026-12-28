@@ -14,6 +14,8 @@
   appId,
   appName,
   startUrl,
+  # The launcher icon, an Android vector drawable. Null: the demo's.
+  icon ? null,
   allowedHosts ? [],
   # Whole domains: the domain itself and every subdomain.
   allowedDomains ? [],
@@ -92,6 +94,7 @@ in
       export PATH=${buildTools}:$PATH
       mkdir -p build/gen build/classes build/dex res/values
       cp "$configXmlPath" res/values/config.xml
+      ${lib.optionalString (icon != null) "cp ${icon} res/drawable/ic_launcher.xml"}
 
       aapt2 compile --dir res -o build/res.zip
       aapt2 link -o build/base.apk -I ${androidJar} \

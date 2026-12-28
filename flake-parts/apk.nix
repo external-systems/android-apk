@@ -55,6 +55,7 @@
       pname = "netsam-bfsapps";
       appId = "com.netsam.bfsapps";
       appName = "BFS Apps";
+      icon = self + /android/icons/bfs.xml;
       startUrl = "https://bfsapps.netsam.com/bfslogin";
       allowedDomains = ["netsam.com"];
       # The login page's badge scanner comes from unpkg.com, and the pages

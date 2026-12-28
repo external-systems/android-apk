@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Launcher icon of apk-netsam: the BFS logo, redrawn from bfsapps.netsam.com
+     without its "SERVICES" line, on a white rounded square. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M24,4h60a20,20 0 0,1 20,20v60a20,20 0 0,1 -20,20h-60a20,20 0 0,1 -20,-20v-60a20,20 0 0,1 20,-20z" />
+    <!-- The logo in its own coordinates, scaled into the square. -->
+    <group
+        android:scaleX="0.055"
+        android:scaleY="0.055"
+        android:translateX="7.58"
+        android:translateY="37.28">
+        <!-- The three corners -->
+        <path
+            android:fillColor="#0E75BA"
+            android:fillType="evenOdd"
+            android:pathData="M80,184L184,32V480H536L464,576H80Z M608,184L712,32V480H1064L992,576H608Z M1152,184L1256,32V480H1608L1536,576H1152Z" />
+        <!-- B -->
+        <path
+            android:fillColor="#0E75BA"
+            android:fillType="evenOdd"
+            android:pathData="M248,144H392C450,144 474,176 474,214C474,248 458,270 432,282C468,292 488,318 488,350C488,400 452,428 396,428H248Z M320,198V256H368C388,256 398,244 398,227C398,208 388,198 368,198Z M320,310V368H372C392,368 402,358 402,339C402,320 392,310 372,310Z" />
+        <!-- F -->
+        <path
+            android:fillColor="#0E75BA"
+            android:fillType="evenOdd"
+            android:pathData="M784,144H992V208H872V256H960V320H872V428H784Z" />
+        <!-- S -->
+        <path
+            android:fillColor="#0E75BA"
+            android:fillType="evenOdd"
+            android:pathData="M1556,208C1544,164 1504,142 1444,142C1372,142 1328,176 1328,228C1328,284 1370,304 1432,318C1470,327 1484,336 1484,352C1484,368 1468,376 1446,376C1416,376 1398,364 1392,342L1312,354C1324,408 1368,436 1444,436C1520,436 1568,402 1568,342C1568,286 1528,264 1462,250C1424,242 1408,234 1408,220C1408,206 1422,200 1440,200C1466,200 1482,210 1488,232Z" />
+    </group>
+</vector>
