@@ -3,7 +3,7 @@
 A demo of a locked-down Android web app built by Nix: `packages.x86_64-linux.apk` is an APK whose one WebView opens https://android-apk.external.systems (this repo's own docs site) and refuses every other site, with JavaScript and the camera on. It is uploaded to MDMesh as a custom APK. A second output, `apk-netsam`, is a pilot that opens https://bfsapps.netsam.com/bfslogin and stays on netsam.com. Standalone: nothing consumes it.
 
 ## Where things are
-- The app: `android/`. `java/.../MainActivity.java` is the whole app; `package.nix` builds it without Gradle (androidenv's aapt2, javac, d8, zipalign, apksigner); `signing/demo-only.p12` is the PUBLIC demo key.
+- The app: `android/`. `java/.../MainActivity.java` is the whole app; `package.nix` builds it without Gradle (androidenv's aapt2, javac, d8, zipalign, apksigner); `icons/` holds the launcher icons other than the demo's (`res/drawable/ic_launcher.xml`); `signing/demo-only.p12` is the PUBLIC demo key.
 - The flake side: `flake-parts/apk.nix` (`packages.apk`, `packages.default`, `packages.apk-netsam`, a check for each, and the androidenv nixpkgs that accepts the Android SDK license and allows only androidenv's unfree packages).
 - The pages the APK is tested against: `documentation/docs/camera.md`, `lockdown.md`, `javascripts/demo.js` (camera button, blocked links and requests).
 - The standard files (`flake.nix`, `devenv.*`, `documentation/`, `.github/`, `.vscode/`) are the same in every org repo: `references/flake-standard.md` in the external-systems skill. CI changes are pkgs PRs, never made here.

@@ -109,6 +109,7 @@ pkgs.callPackage (self + /android/package.nix) {
   pname = "driver-app";
   appId = "com.example.driver";       # one per app, never reused
   appName = "Driver";
+  icon = ./driver.xml;                # Android vector drawable; the demo's if unset
   startUrl = "https://driver.example.com/";
   allowedHosts = ["login.example.com"]; # extra hosts the app may load
   allowedDomains = ["example.org"];     # a domain and all its subdomains
