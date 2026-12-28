@@ -12,7 +12,12 @@ ls result/
 Linux, so there is no `aarch64-linux` APK. `nix flake check` builds it
 too (`checks.apk`), so every PR proves it still builds.
 
-### The netsam.com pilot
+### The netsam.com pilots
+
+| Output | App | Package | Starts at |
+|---|---|---|---|
+| `apk-netsam` | BFS Apps (blue icon) | `com.netsam.bfsapps` | `https://bfsapps.netsam.com/bfslogin` |
+| `apk-netsam-dev` | BFS Dev (orange icon) | `com.netsam.bfsdev` | `https://bfsdev.netsam.com/bfslogin` |
 
 ```sh
 nix build .#apk-netsam
@@ -20,8 +25,8 @@ ls result/
 # netsam-bfsapps.apk  netsam-bfsapps.apk.sha256
 ```
 
-- Package `com.netsam.bfsapps`, starts at
-  `https://bfsapps.netsam.com/bfslogin`.
+They are two apps, so a phone can have both. The lockdown is the same:
+
 - Pages: only `netsam.com` and its subdomains, https only. A link to any
   other site is blocked, and the message names the site.
 - Inside those pages, scripts, fonts, data and frames load from any https
@@ -32,7 +37,7 @@ ls result/
 - No address bar, new windows or downloads, as in the demo.
 
 !!! warning "Signed with the public demo key"
-    Fine for a pilot. Before real use, give it its own key; phones must
+    Fine for a pilot. Before real use, give each its own key; phones must
     uninstall the pilot first, because Android refuses an update with
     another signature.
 
@@ -53,6 +58,25 @@ flowchart LR
 The Android SDK is unfree and needs Google's SDK license accepted.
 `flake-parts/apk.nix` does that for `androidenv` alone, in its own copy
 of the org nixpkgs; nothing else in the flake allows unfree packages.
+
+## Upload the pilots with one command
+
+In the devenv shell, with everything committed:
+
+```sh
+mdmesh-upload                   # both pilots into the app library
+mdmesh-upload apk-netsam-dev    # only this one
+mdmesh-upload --assign 4        # and install them through configuration 4
+```
+
+- It builds the APKs, signs in to MDMesh (1Password asks once), uploads
+  what is new, then downloads each APK again and compares the SHA-256.
+- Without `--assign` no phone changes. With it, every phone on that
+  configuration gets the new version. The number is in the address of the
+  configuration's page in the console.
+- Running it twice is safe: a version that is there already is skipped.
+- It uploads the commit you are on. For the latest: `git switch main &&
+  git pull` first.
 
 ## Put it on a phone with MDMesh
 
