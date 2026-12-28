@@ -15,9 +15,14 @@
   appName,
   startUrl,
   allowedHosts ? [],
+  # Whole domains: the domain itself and every subdomain.
+  allowedDomains ? [],
   # Hosts the allowed pages may embed images from (badges, say). Images
   # only: a link or a frame to them stays blocked.
   imageHosts ? [],
+  # Let the allowed pages load scripts, fonts, data and frames from any https
+  # host. The page itself still never leaves the allowed hosts and domains.
+  anyResources ? false,
   versionCode,
   versionName,
   # Signing: an Android update must carry the first install's signature.
@@ -47,16 +52,21 @@
   buildTools = "${lib.head android.build-tools}/libexec/android-sdk/build-tools/${buildToolsVersion}";
   androidJar = "${lib.head android.platforms}/libexec/android-sdk/platforms/android-${platformVersion}/android.jar";
 
+  stringArray = name: items: ''
+    <string-array name="${name}">
+    ${lib.concatMapStrings (i: "    <item>${lib.escapeXML i}</item>\n") items}</string-array>
+  '';
+
   # The per-app values MainActivity reads.
   configXml = ''
     <?xml version="1.0" encoding="utf-8"?>
     <resources>
         <string name="app_name">${lib.escapeXML appName}</string>
         <string name="start_url">${lib.escapeXML startUrl}</string>
-        <string-array name="allowed_hosts">
-    ${lib.concatMapStrings (h: "        <item>${lib.escapeXML h}</item>\n") hosts}    </string-array>
-        <string-array name="image_hosts">
-    ${lib.concatMapStrings (h: "        <item>${lib.escapeXML h}</item>\n") imageHosts}    </string-array>
+    ${stringArray "allowed_hosts" hosts}
+    ${stringArray "allowed_domains" allowedDomains}
+    ${stringArray "image_hosts" imageHosts}
+        <bool name="any_resources">${lib.boolToString anyResources}</bool>
         <string name="blocked_page">Blocked: %1$s is outside this app</string>
         <string name="blocked_download">Downloads are turned off in this app</string>
         <string name="blocked_picker">No file picker is allowed on this device</string>
@@ -119,7 +129,7 @@ in
       runHook postInstall
     '';
 
-    passthru = {inherit appId hosts imageHosts startUrl;};
+    passthru = {inherit allowedDomains anyResources appId hosts imageHosts startUrl;};
 
     meta = {
       description = "${appName}: ${startUrl} in a locked-down Android WebView";

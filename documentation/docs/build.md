@@ -12,6 +12,30 @@ ls result/
 Linux, so there is no `aarch64-linux` APK. `nix flake check` builds it
 too (`checks.apk`), so every PR proves it still builds.
 
+### The netsam.com pilot
+
+```sh
+nix build .#apk-netsam
+ls result/
+# netsam-bfsapps.apk  netsam-bfsapps.apk.sha256
+```
+
+- Package `com.netsam.bfsapps`, starts at
+  `https://bfsapps.netsam.com/bfslogin`.
+- Pages: only `netsam.com` and its subdomains, https only. A link to any
+  other site is blocked, and the message names the site.
+- Inside those pages, scripts, fonts, data and frames load from any https
+  host (`anyResources`): the login page's badge scanner comes from
+  `unpkg.com`, and pages behind the login may need others.
+- A page that sends the user to another site, such as an outside sign-in,
+  needs that host in `allowedHosts`.
+- No address bar, new windows or downloads, as in the demo.
+
+!!! warning "Signed with the public demo key"
+    Fine for a pilot. Before real use, give it its own key; phones must
+    uninstall the pilot first, because Android refuses an update with
+    another signature.
+
 No Gradle and no Android Studio. `android/package.nix` runs the Android
 SDK tools from nixpkgs' `androidenv` in one derivation:
 
@@ -87,7 +111,9 @@ pkgs.callPackage (self + /android/package.nix) {
   appName = "Driver";
   startUrl = "https://driver.example.com/";
   allowedHosts = ["login.example.com"]; # extra hosts the app may load
+  allowedDomains = ["example.org"];     # a domain and all its subdomains
   imageHosts = ["img.shields.io"];      # images only, from these hosts
+  anyResources = false;                 # true: pages may load content from any https host
   versionCode = lib.max 1 self.lastModified;
   versionName = "1.0";
   keystore = ...;                     # the app's own key, not the demo key
@@ -98,4 +124,5 @@ pkgs.callPackage (self + /android/package.nix) {
 
 The start URL's host is always allowed. Every page, script, image and
 font must come from an allowed host: list each CDN or sign-in site the
-web app needs in `allowedHosts`.
+web app needs in `allowedHosts`, or set `anyResources = true` to lock
+only the pages.
