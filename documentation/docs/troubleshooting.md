@@ -1,0 +1,31 @@
+# Troubleshooting
+
+Problems seen on the managed phones, and what fixed them.
+
+## Swipe up does nothing in kiosk mode
+
+**What you see:** in the MDMesh kiosk, swiping up no longer goes home or
+shows the open apps. The back gesture is the only way out of an app.
+
+**Fix:** use the 3-button navigation bar.
+
+1. MDMesh → the phone's configuration → turn **Kiosk mode** off, save, and
+   wait until the phone has left the kiosk.
+2. On the phone, open Android settings and search for **navigation**. The
+   menu's name differs per phone: **System navigation**, **Navigation
+   mode** or **Navigation bar**.
+3. Pick **3-button navigation**.
+4. MDMesh → turn **Kiosk mode** on again and save.
+
+The Home and Recents buttons now work in the kiosk.
+
+**Check first:** the configuration must allow both buttons. In its kiosk
+settings, **Home button** and **Recents button** are on **Allow**. Recents
+needs Home.
+
+**Why:** probably because on many phones the maker's own home screen app
+handles the swipes, and the kiosk replaces that app. We saw it with both
+buttons allowed in MDMesh, and 3-button navigation fixed it.
+
+!!! tip "New phones"
+    Set 3-button navigation before you turn on kiosk mode.

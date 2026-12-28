@@ -11,6 +11,7 @@ _: {
         {Lockdown = "lockdown.md";}
         {"Build and deploy" = "build.md";}
         {Tailscale = "tailscale.md";}
+        {Troubleshooting = "troubleshooting.md";}
       ];
       # The camera and lockdown demos (documentation/docs/javascripts/).
       extra_javascript = ["javascripts/demo.js"];
