@@ -13,6 +13,7 @@ A locked-down Android WebView APK, built by Nix, around one public site: the dem
 nix build .#apk     # x86_64-linux; result/android-apk-demo.apk
 nix build .#apk-netsam     # result/netsam-bfsapps.apk (pilot)
 nix build .#apk-netsam-dev # result/netsam-bfsdev.apk (pilot, dev site)
+nix build .#apk-wifi       # result/kiosk-wifi.apk (joins Wi-Fi networks from a kiosk)
 mdmesh-upload              # asks which app, then puts it in the MDMesh library
 ```
 
