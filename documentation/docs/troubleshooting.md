@@ -29,3 +29,15 @@ buttons allowed in MDMesh, and 3-button navigation fixed it.
 
 !!! tip "New phones"
     Set 3-button navigation before you turn on kiosk mode.
+
+## Remove "MDMesh Kiosk" from the top of the kiosk
+
+**What you see:** the kiosk's app grid has the title **MDMesh Kiosk**.
+
+**Fix:** needs the MDMesh release after 0.7.0-rc.1, on the server *and* in
+the phone's agent. Then: the configuration → kiosk settings → **Kiosk
+title** → **Hidden** (or **Custom** for your own text).
+
+**Until then:** the title is fixed text in the agent, with no setting. Only
+the grid has it: with one app as the **Main app**, and no other shown in
+kiosk, the phone opens that app full screen without a title.

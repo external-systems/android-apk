@@ -1,6 +1,7 @@
 # The APKs, each one site in the locked-down WebView of android/package.nix,
-# signed with the public demo key: `apk` (the demo, this repo's docs site) and
-# `apk-netsam` (a pilot for bfsapps.netsam.com).
+# signed with the public demo key: `apk` (the demo, this repo's docs site),
+# `apk-netsam` (a pilot for bfsapps.netsam.com) and `apk-netsam-dev` (the
+# same for bfsdev.netsam.com).
 {
   inputs,
   lib,
@@ -49,26 +50,40 @@
       imageHosts = ["img.shields.io"];
     };
 
-    # A pilot, signed with the demo key (owner's decision): give it its own
+    # Pilots, signed with the demo key (owner's decision): give each its own
     # key before real use. Phones must then uninstall the pilot first.
-    apk-netsam = mkApk {
+    mkNetsamApk = args:
+      mkApk ({
+          allowedDomains = ["netsam.com"];
+          # The login page's badge scanner comes from unpkg.com, and the pages
+          # behind the login may need hosts nobody has listed (owner's decision).
+          anyResources = true;
+        }
+        // args);
+
+    apk-netsam = mkNetsamApk {
       pname = "netsam-bfsapps";
       appId = "com.netsam.bfsapps";
       appName = "BFS Apps";
       icon = self + /android/icons/bfs.xml;
       startUrl = "https://bfsapps.netsam.com/bfslogin";
-      allowedDomains = ["netsam.com"];
-      # The login page's badge scanner comes from unpkg.com, and the pages
-      # behind the login may need hosts nobody has listed (owner's decision).
-      anyResources = true;
+    };
+
+    apk-netsam-dev = mkNetsamApk {
+      pname = "netsam-bfsdev";
+      appId = "com.netsam.bfsdev";
+      appName = "BFS Dev";
+      # The BFS logo in orange: both apps can sit side by side in a kiosk.
+      icon = pkgs.writeText "bfs-dev.xml" (builtins.replaceStrings ["#0E75BA"] ["#D9480F"] (builtins.readFile (self + /android/icons/bfs.xml)));
+      startUrl = "https://bfsdev.netsam.com/bfslogin";
     };
   in
     lib.mkIf (system == "x86_64-linux") {
       packages = {
-        inherit apk apk-netsam;
+        inherit apk apk-netsam apk-netsam-dev;
         default = apk;
       };
-      # `check` builds both APKs before every push.
-      checks = {inherit apk apk-netsam;};
+      # `check` builds every APK before every push.
+      checks = {inherit apk apk-netsam apk-netsam-dev;};
     };
 }

@@ -132,7 +132,14 @@ in
       runHook postInstall
     '';
 
-    passthru = {inherit allowedDomains anyResources appId hosts imageHosts startUrl;};
+    passthru = {
+      inherit allowedDomains anyResources appId hosts imageHosts startUrl;
+      # What scripts/mdmesh-upload.sh reads.
+      mdmesh = {
+        inherit appId appName versionCode versionName;
+        file = "${pname}.apk";
+      };
+    };
 
     meta = {
       description = "${appName}: ${startUrl} in a locked-down Android WebView";
