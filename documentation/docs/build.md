@@ -16,7 +16,7 @@ too (`checks.apk`), so every PR proves it still builds.
 
 | Output | App | Package | Starts at |
 |---|---|---|---|
-| `apk-netsam` | BFS Apps (white icon) | `com.netsam.bfsapps` | `https://bfsapps.netsam.com/bfslogin` |
+| `apk-netsam` | Netsam (white icon) | `com.netsam.bfsapps` | `https://bfsapps.netsam.com/bfslogin` |
 | `apk-netsam-dev` | BFS Dev (dark icon) | `com.netsam.bfsdev` | `https://bfsdev.netsam.com/bfslogin` |
 
 ```sh
@@ -68,9 +68,9 @@ of the org nixpkgs; nothing else in the flake allows unfree packages.
 In the devenv shell, with everything committed:
 
 ```sh
-mdmesh-upload                   # both pilots into the app library
-mdmesh-upload apk-netsam-dev    # only this one
-mdmesh-upload --assign 4        # and install them through configuration 4
+mdmesh-upload                    # asks which app; Enter takes Netsam
+mdmesh-upload netsam-dev         # BFS Dev, without asking (also: netsam, all)
+mdmesh-upload --assign 4 netsam  # and install it through configuration 4
 ```
 
 - It builds the APKs, signs in to MDMesh (1Password asks once), uploads

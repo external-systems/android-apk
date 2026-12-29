@@ -69,7 +69,7 @@
     apk-netsam = mkNetsamApk {
       pname = "netsam-bfsapps";
       appId = "com.netsam.bfsapps";
-      appName = "BFS Apps";
+      appName = "Netsam";
       icon = self + /android/icons/netsam.xml;
       startUrl = "https://bfsapps.netsam.com/bfslogin";
     };

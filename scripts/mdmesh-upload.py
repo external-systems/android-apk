@@ -107,9 +107,21 @@ def upload(api, app):
         served = hashlib.sha256(response.read()).hexdigest()
     if served != hashlib.sha256(content).hexdigest():
         sys.exit(f"{package}: {present['url']} is not the APK built here")
+    rename(api, package, app["appName"])
     state = "already there" if find_version(versions, code) else "uploaded"
     print(f"{app['appName']} ({package}) {app['versionName']}: {state}, SHA-256 checked")
     return present["id"]
+
+
+def rename(api, package, name):
+    """Give the app the name in the library that it has on the phone."""
+    row = api.call("GET", f"/private/applications/{library_versions(api, package)[0]}")
+    if row["name"] == name:
+        return
+    # Without a URL the server saves the app only, not its latest version.
+    row = {key: value for key, value in row.items() if key not in ("url", "sha256")}
+    api.call("PUT", "/private/applications/android", {**row, "name": name})
+    print(f"{package}: renamed from {row['name']} to {name} in the library")
 
 
 def assign(api, configuration, apps):

@@ -1,14 +1,20 @@
 #!/usr/bin/env bash
-# mdmesh-upload [--assign CONFIGURATION] [OUTPUT...]
+# mdmesh-upload [--assign CONFIGURATION] [APP...]
 #
-# Builds APK outputs of this flake (default: both netsam.com pilots) and
-# puts them in the MDMesh app library. --assign also installs them through
-# that configuration (its number), on every phone that has it.
+# Builds the named apps of this flake and puts them in the MDMesh app
+# library. With no name it asks which, or takes netsam when there is nobody
+# to ask. --assign also installs them through that configuration (its
+# number), on every phone that has it.
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 
-usage="usage: mdmesh-upload [--assign CONFIGURATION] [OUTPUT...]"
+usage="usage: mdmesh-upload [--assign CONFIGURATION] [APP...]
+apps:
+  netsam      Netsam, bfsapps.netsam.com (the default)
+  netsam-dev  BFS Dev, bfsdev.netsam.com
+  all         both"
 assign=()
+names=()
 outputs=()
 while (($#)); do
   case $1 in
@@ -19,11 +25,38 @@ while (($#)); do
       ;;
     -h | --help) echo "$usage"; exit 0 ;;
     -*) echo "$usage" >&2; exit 2 ;;
-    *) outputs+=("$1") ;;
+    *) names+=("$1") ;;
   esac
   shift
 done
-((${#outputs[@]})) || outputs=(apk-netsam apk-netsam-dev)
+
+if ((!${#names[@]})); then
+  names=(netsam)
+  if [[ -t 0 && -t 2 ]]; then
+    cat >&2 <<'MENU'
+Which app?
+  1) Netsam   bfsapps.netsam.com
+  2) BFS Dev  bfsdev.netsam.com
+  3) both
+MENU
+    read -rp "Number [1]: " choice
+    case $choice in
+      "" | 1) ;;
+      2) names=(netsam-dev) ;;
+      3) names=(all) ;;
+      *) echo "mdmesh-upload: no app $choice, nothing uploaded" >&2; exit 2 ;;
+    esac
+  fi
+fi
+for name in "${names[@]}"; do
+  case $name in
+    netsam | netsam-dev) outputs+=("apk-$name") ;;
+    all) outputs+=(apk-netsam apk-netsam-dev) ;;
+    *) echo "mdmesh-upload: no app $name" >&2; echo "$usage" >&2; exit 2 ;;
+  esac
+done
+# An app named twice goes up once.
+mapfile -t outputs < <(printf '%s\n' "${outputs[@]}" | sort -u)
 
 # The version is the commit's: uncommitted changes would go out under the
 # version of a build without them.

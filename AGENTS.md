@@ -15,7 +15,7 @@ A demo of a locked-down Android web app built by Nix: `packages.x86_64-linux.apk
 - `fmt`, then `check`. Both must pass before a change is done.
 - `nix build .#apk`, `.#apk-netsam` or `.#apk-netsam-dev` (x86_64-linux only; the remote builder may take it). Inspect it with the build tools' `aapt2 dump badging` and `apksigner verify --print-certs`.
 - After `nix flake update org-pkgs`, run `sync-locks` in the same commit.
-- `mdmesh-upload` puts the committed pilots in the live MDMesh library (one 1Password approval) and changes no phone. `--assign <id>` changes every phone on that configuration: only on the owner's word.
+- `mdmesh-upload [netsam|netsam-dev|all]` puts the committed app (default: `netsam`) in the live MDMesh library (one 1Password approval) and changes no phone. `--assign <id>` changes every phone on that configuration: only on the owner's word.
 - VM tests: `vm-test --list`, `vm-test <name>` (local KVM) or `vm-test <name> --remote` (remote builder). Exit code is the result; logs in `.vm-tests/<name>/`.
 
 ## Rules
