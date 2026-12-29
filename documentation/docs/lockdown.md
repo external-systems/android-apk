@@ -53,7 +53,7 @@ frame of it, or a tap on a badge (a link to GitHub) is still blocked.
 | New windows | `window.open` and `target="_blank"` load in the same view, through the same check |
 | Web search, Share, Translate | Removed from the selected-text menu; only Cut, Copy, Paste and Select all stay |
 | Downloads | Refused |
-| Files on the phone | No file or content access from the page |
+| Files on the phone | No file or content access from the page. A file input gets only the photo taken or the file picked for it |
 | Location | Refused |
 | Microphone | Refused; only the camera is granted, and only to the allowed host |
 
