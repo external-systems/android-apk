@@ -139,7 +139,7 @@ pkgs.callPackage (self + /android/package.nix) {
   allowedDomains = ["example.org"];     # a domain and all its subdomains
   imageHosts = ["img.shields.io"];      # images only, from these hosts
   anyResources = false;                 # true: pages may load content from any https host
-  newPhotosOnly = false;                # true: file inputs take a new photo, never a file
+  newPhotosOnly = false;                # true: image inputs take a new photo, never an old one
   versionCode = lib.max 1 self.lastModified;
   versionName = "1.0";
   keystore = ...;                     # the app's own key, not the demo key

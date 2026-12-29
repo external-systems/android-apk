@@ -50,8 +50,9 @@ import java.util.Set;
  *       access, no "Web search" or "Share" on selected text.</li>
  *   <li>JavaScript and DOM storage are on. The camera is offered only to the
  *       allowed hosts, for getUserMedia() and photo inputs. A photo input
- *       opens the phone's own camera app, which writes to PhotoProvider. An
- *       app built with new_photos_only never opens a file picker.</li>
+ *       opens the phone's own camera app, which writes to PhotoProvider. In an
+ *       app built with new_photos_only, an input for images only offers no
+ *       old photos.</li>
  * </ul>
  *
  * The start URL and the allow lists come from res/values/config.xml, which the
@@ -62,6 +63,8 @@ public final class MainActivity extends Activity {
     private static final int REQUEST_FILE = 2;
     private static final int REQUEST_PHOTO = 3;
     private static final int REQUEST_CAMERA_FOR_PHOTO = 4;
+    private static final Set<String> IMAGE_EXTENSIONS = new HashSet<>(Arrays.asList(
+            ".jpg", ".jpeg", ".png", ".gif", ".webp", ".heic", ".heif"));
     private static final String VIDEO = PermissionRequest.RESOURCE_VIDEO_CAPTURE;
 
     private final Set<String> allowedHosts = new HashSet<>();
@@ -247,8 +250,11 @@ public final class MainActivity extends Activity {
             // createIntent() is a file picker only: it ignores `capture`.
             if (!acceptsPhoto(params)) {
                 pickFile(params);
-            } else if (newPhotosOnly || params.isCaptureEnabled()) {
+            } else if (params.isCaptureEnabled() || newPhotosOnly && acceptsOnlyImages(params)) {
                 takePhoto();
+            } else if (newPhotosOnly) {
+                // Any file will do, a spreadsheet say: no question about photos.
+                pickFile(params);
             } else {
                 askPhotoOrFile(params);
             }
@@ -270,6 +276,24 @@ public final class MainActivity extends Activity {
             }
         }
         return !named;
+    }
+
+    /** Whether a file input names image types and nothing else. */
+    private static boolean acceptsOnlyImages(WebChromeClient.FileChooserParams params) {
+        boolean images = false;
+        for (String accept : params.getAcceptTypes()) {
+            for (String part : accept.split(",")) {
+                String type = part.trim().toLowerCase(Locale.ROOT);
+                if (type.isEmpty()) {
+                    continue;
+                }
+                if (!type.startsWith("image/") && !IMAGE_EXTENSIONS.contains(type)) {
+                    return false;
+                }
+                images = true;
+            }
+        }
+        return images;
     }
 
     private void askPhotoOrFile(final WebChromeClient.FileChooserParams params) {
@@ -295,11 +319,6 @@ public final class MainActivity extends Activity {
     }
 
     private void pickFile(WebChromeClient.FileChooserParams params) {
-        if (newPhotosOnly) {
-            toast(getString(R.string.blocked_files));
-            finishFile(null);
-            return;
-        }
         try {
             startActivityForResult(params.createIntent(), REQUEST_FILE);
         } catch (ActivityNotFoundException e) {

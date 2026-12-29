@@ -51,10 +51,10 @@ camera app and hands the photo to the page.
 | `accept="image/*"`, `.jpg`, or no `accept` | A choice: **Take photo** or **Choose a file** |
 | Another type, such as `accept="application/pdf"` | The file picker |
 
-- **New photos only**: an app built with `newPhotosOnly = true`, as the
-  netsam pilots are, never opens a picker. An input that takes photos goes
-  straight to the camera, with or without `capture`. Any other input, such
-  as PDF only, is refused: "Only new photos can be added in this app".
+- **New photos only**: in an app built with `newPhotosOnly = true`, as the
+  netsam pilots are, an input for images only goes straight to the camera,
+  with or without `capture`. Every other input, such as a spreadsheet
+  import or one with no `accept`, opens the file picker.
 - **In a kiosk** the camera opens on top of the app, and the kiosk stays
   locked. It was tested in lock task mode with the features MDMesh turns
   on, on an Android 14 emulator.
