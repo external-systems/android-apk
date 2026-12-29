@@ -1,7 +1,8 @@
-# The APKs, each one site in the locked-down WebView of android/package.nix,
-# signed with the public demo key: `apk` (the demo, this repo's docs site),
-# `apk-netsam` (a pilot for bfsapps.netsam.com) and `apk-netsam-dev` (the
-# same for bfsdev.netsam.com).
+# The APKs, signed with the public demo key. Each is one site in the
+# locked-down WebView of android/package.nix: `apk` (the demo, this repo's
+# docs site), `apk-netsam` (a pilot for bfsapps.netsam.com) and
+# `apk-netsam-dev` (the same for bfsdev.netsam.com). `apk-wifi` is no site:
+# it lets a kiosk's user join a Wi-Fi network (android/wifi).
 {
   inputs,
   lib,
@@ -25,8 +26,8 @@
     };
 
     # What every APK here shares: the build tools, the version, the demo key.
-    mkApk = args:
-      pkgs.callPackage (self + /android/package.nix) ({
+    mkApkFrom = package: args:
+      pkgs.callPackage package ({
           inherit (androidPkgs) androidenv;
           # Each commit is newer than the last, so MDMesh and Android take a
           # new build as an update. Fits Android's int32 until 2038.
@@ -39,6 +40,8 @@
           keyAlias = "demo";
         }
         // args);
+
+    mkApk = mkApkFrom (self + /android/package.nix);
 
     apk = mkApk {
       pname = "android-apk-demo";
@@ -82,13 +85,19 @@
       icon = pkgs.writeText "netsam-dev.xml" (builtins.replaceStrings [''fillColor="#FFFFFF"''] [''fillColor="#1F2430"''] (builtins.readFile (self + /android/icons/netsam.xml)));
       startUrl = "https://bfsdev.netsam.com/bfslogin";
     };
+
+    apk-wifi = mkApkFrom (self + /android/wifi/package.nix) {
+      pname = "kiosk-wifi";
+      appId = "systems.external.wifi";
+      appName = "Wi-Fi";
+    };
   in
     lib.mkIf (system == "x86_64-linux") {
       packages = {
-        inherit apk apk-netsam apk-netsam-dev;
+        inherit apk apk-netsam apk-netsam-dev apk-wifi;
         default = apk;
       };
       # `check` builds every APK before every push.
-      checks = {inherit apk apk-netsam apk-netsam-dev;};
+      checks = {inherit apk apk-netsam apk-netsam-dev apk-wifi;};
     };
 }

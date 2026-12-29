@@ -12,7 +12,8 @@ usage="usage: mdmesh-upload [--assign CONFIGURATION] [APP...]
 apps:
   netsam      Netsam, bfsapps.netsam.com (the default)
   netsam-dev  BFS Dev, bfsdev.netsam.com
-  all         both"
+  wifi        Wi-Fi, joins networks from a kiosk
+  all         all three"
 assign=()
 names=()
 outputs=()
@@ -37,21 +38,23 @@ if ((!${#names[@]})); then
 Which app?
   1) Netsam   bfsapps.netsam.com
   2) BFS Dev  bfsdev.netsam.com
-  3) both
+  3) Wi-Fi    joins networks from a kiosk
+  4) all
 MENU
     read -rp "Number [1]: " choice
     case $choice in
       "" | 1) ;;
       2) names=(netsam-dev) ;;
-      3) names=(all) ;;
+      3) names=(wifi) ;;
+      4) names=(all) ;;
       *) echo "mdmesh-upload: no app $choice, nothing uploaded" >&2; exit 2 ;;
     esac
   fi
 fi
 for name in "${names[@]}"; do
   case $name in
-    netsam | netsam-dev) outputs+=("apk-$name") ;;
-    all) outputs+=(apk-netsam apk-netsam-dev) ;;
+    netsam | netsam-dev | wifi) outputs+=("apk-$name") ;;
+    all) outputs+=(apk-netsam apk-netsam-dev apk-wifi) ;;
     *) echo "mdmesh-upload: no app $name" >&2; echo "$usage" >&2; exit 2 ;;
   esac
 done

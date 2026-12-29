@@ -45,7 +45,7 @@ down:
     uninstall the pilot first, because Android refuses an update with
     another signature.
 
-No Gradle and no Android Studio. `android/package.nix` runs the Android
+No Gradle and no Android Studio. `android/build-apk.nix` runs the Android
 SDK tools from nixpkgs' `androidenv` in one derivation:
 
 ```mermaid
@@ -63,13 +63,34 @@ The Android SDK is unfree and needs Google's SDK license accepted.
 `flake-parts/apk.nix` does that for `androidenv` alone, in its own copy
 of the org nixpkgs; nothing else in the flake allows unfree packages.
 
-## Upload the pilots with one command
+### The Wi-Fi app
+
+`apk-wifi` (`systems.external.wifi`) lets the user of a kiosk join a Wi-Fi
+network without Android's Settings. It lists the networks in range, asks
+for the password and shows whether the phone is online. **Other network**
+takes a typed name, for a network that hides its own.
+
+- The phone remembers each network and changes between them by itself, in
+  this app or not.
+- It opens no other app or screen, so it leads nowhere else.
+- Show it in the kiosk next to the main app, and grant it **Location**
+  (Permissions, under the app in MDMesh): Android tells only apps with that
+  permission which networks are in range. Location must also be on:
+  **Location services** in the configuration.
+- Not supported: networks with a sign-in page (hotels), and company
+  networks with a user name.
+- A network saved outside the app, such as the one from enrollment, can be
+  joined here, but its password cannot be changed here.
+- It targets Android 9 (SDK 28): Android lets newer apps only suggest a
+  network. A future Android may refuse to install it.
+
+## Upload the apps with one command
 
 In the devenv shell, with everything committed:
 
 ```sh
 mdmesh-upload                    # asks which app; Enter takes Netsam
-mdmesh-upload netsam-dev         # BFS Dev, without asking (also: netsam, all)
+mdmesh-upload netsam-dev         # BFS Dev, without asking (also: netsam, wifi, all)
 mdmesh-upload --assign 4 netsam  # and install it through configuration 4
 ```
 

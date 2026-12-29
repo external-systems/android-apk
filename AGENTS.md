@@ -1,10 +1,10 @@
 # AGENTS.md
 
-A demo of a locked-down Android web app built by Nix: `packages.x86_64-linux.apk` is an APK whose one WebView opens https://android-apk.external.systems (this repo's own docs site) and refuses every other site, with JavaScript and the camera on. It is uploaded to MDMesh as a custom APK. A second output, `apk-netsam`, is a pilot that opens https://bfsapps.netsam.com/bfslogin and stays on netsam.com; `apk-netsam-dev` is the same for https://bfsdev.netsam.com/bfslogin. Standalone: nothing consumes it.
+A demo of a locked-down Android web app built by Nix: `packages.x86_64-linux.apk` is an APK whose one WebView opens https://android-apk.external.systems (this repo's own docs site) and refuses every other site, with JavaScript and the camera on. It is uploaded to MDMesh as a custom APK. A second output, `apk-netsam`, is a pilot that opens https://bfsapps.netsam.com/bfslogin and stays on netsam.com; `apk-netsam-dev` is the same for https://bfsdev.netsam.com/bfslogin. `apk-wifi` is a native app that joins Wi-Fi networks from a kiosk. Standalone: nothing consumes it.
 
 ## Where things are
-- The app: `android/`. `java/.../MainActivity.java` is the app, `PhotoProvider.java` the place its photo inputs get their photo from; `package.nix` builds it without Gradle (androidenv's aapt2, javac, d8, zipalign, apksigner); `icons/` holds the launcher icons other than the demo's (`res/drawable/ic_launcher.xml`); `signing/demo-only.p12` is the PUBLIC demo key.
-- The flake side: `flake-parts/apk.nix` (`packages.apk`, `packages.default`, `packages.apk-netsam`, `packages.apk-netsam-dev`, a check for each, and the androidenv nixpkgs that accepts the Android SDK license and allows only androidenv's unfree packages).
+- The app: `android/`. `java/.../MainActivity.java` is the app, `PhotoProvider.java` the place its photo inputs get their photo from; `package.nix` holds what is particular to a site and `build-apk.nix` the build every APK shares, without Gradle (androidenv's aapt2, javac, d8, zipalign, apksigner); `icons/` holds the launcher icons other than the demo's (`res/drawable/ic_launcher.xml`); `signing/demo-only.p12` is the PUBLIC demo key. `wifi/` is the Wi-Fi app: its own manifest, `WifiActivity.java`, icon and `package.nix`.
+- The flake side: `flake-parts/apk.nix` (`packages.apk`, `packages.default`, `packages.apk-netsam`, `packages.apk-netsam-dev`, `packages.apk-wifi`, a check for each, and the androidenv nixpkgs that accepts the Android SDK license and allows only androidenv's unfree packages).
 - The upload to MDMesh: `mdmesh-upload` (`devenv.nix`, `scripts/mdmesh-upload.{sh,py}`); its password reference is in `.env.schema`.
 - The pages the APK is tested against: `documentation/docs/camera.md`, `lockdown.md`, `javascripts/demo.js` (camera button, blocked links and requests).
 - The standard files (`flake.nix`, `devenv.*`, `documentation/`, `.github/`, `.vscode/`) are the same in every org repo: `references/flake-standard.md` in the external-systems skill. CI changes are pkgs PRs, never made here.
@@ -13,14 +13,15 @@ A demo of a locked-down Android web app built by Nix: `packages.x86_64-linux.apk
 - The shell is devenv. If `DEVENV_ROOT` is unset, run commands with `devenv shell -- <cmd>`.
 - `git add` new files before any `nix` command.
 - `fmt`, then `check`. Both must pass before a change is done.
-- `nix build .#apk`, `.#apk-netsam` or `.#apk-netsam-dev` (x86_64-linux only; the remote builder may take it). Inspect it with the build tools' `aapt2 dump badging` and `apksigner verify --print-certs`.
+- `nix build .#apk`, `.#apk-netsam`, `.#apk-netsam-dev` or `.#apk-wifi` (x86_64-linux only; the remote builder may take it). Inspect it with the build tools' `aapt2 dump badging` and `apksigner verify --print-certs`.
 - After `nix flake update org-pkgs`, run `sync-locks` in the same commit.
-- `mdmesh-upload [netsam|netsam-dev|all]` puts the committed app (default: `netsam`) in the live MDMesh library (one 1Password approval) and changes no phone. `--assign <id>` changes every phone on that configuration: only on the owner's word.
+- `mdmesh-upload [netsam|netsam-dev|wifi|all]` puts the committed app (default: `netsam`) in the live MDMesh library (one 1Password approval) and changes no phone. `--assign <id>` changes every phone on that configuration: only on the owner's word.
 - VM tests: `vm-test --list`, `vm-test <name>` (local KVM) or `vm-test <name> --remote` (remote builder). Exit code is the result; logs in `.vm-tests/<name>/`.
 
 ## Rules
 - The demo key in `android/signing/` is public on purpose (owner's decision): demos only, plus the `apk-netsam` and `apk-netsam-dev` pilots until each gets its own key. A real app's key lives in 1Password and comes in through varlock at signing time, never in git or the Nix store.
 - The lockdown lives in `MainActivity.java`: keep the host check on navigation (`shouldOverrideUrlLoading`), on every request (`shouldInterceptRequest`; the only exceptions, never the main frame: `allowedImage`, images from `imageHosts`, and `allowedResource`, any https content inside a page when the app sets `anyResources`, as the netsam pilots do) and on camera requests (`onPermissionRequest`). An app that sets `openLinks`, as the netsam pilots do, lets links lead to any https site (`allowedLink`) and Google Maps links to the Maps app (`openMap`); the owner wants those pilots open rather than strict, the demo stays strict. Add a permission to the manifest only with a matching check, and update `lockdown.md` with it.
+- The Wi-Fi app targets SDK 28 on purpose: from 29 on, Android ignores an app that saves and joins networks for the whole phone. Never raise it. It opens no other app or screen, asks for no INTERNET, and never writes a password to a log.
 - Java 8 source with no lambdas: javac compiles against `android.jar`, which has no `LambdaMetafactory`.
 - `versionCode` is the commit time (`self.lastModified`), so each commit updates the installed app; never lower it.
 - Load the `nix-style` skill before editing any `.nix` file.
