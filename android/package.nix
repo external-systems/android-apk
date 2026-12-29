@@ -25,8 +25,8 @@
   # Let the allowed pages load scripts, fonts, data and frames from any https
   # host. The page itself still never leaves the allowed hosts and domains.
   anyResources ? false,
-  # File inputs take a new photo from the camera and nothing else: no file
-  # picker, so no old photo and no other file.
+  # A file input for images only takes a new photo from the camera, never an
+  # old one. Other file inputs open the file picker.
   newPhotosOnly ? false,
   versionCode,
   versionName,
@@ -76,7 +76,6 @@
         <string name="blocked_page">Blocked: %1$s is outside this app</string>
         <string name="blocked_download">Downloads are turned off in this app</string>
         <string name="blocked_picker">No file picker is allowed on this device</string>
-        <string name="blocked_files">Only new photos can be added in this app</string>
         <string name="blocked_camera">The camera is not allowed on this device</string>
         <string name="take_photo">Take photo</string>
         <string name="choose_file">Choose a file</string>
