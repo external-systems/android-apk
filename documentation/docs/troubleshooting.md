@@ -39,6 +39,19 @@ with no camera. A scanner in the page, with a live picture, does work.
 builds always opened the picker. Which button opens what:
 [Camera](camera.md#2-photo-input).
 
+## A map opens inside the app, not in Google Maps
+
+**What you see:** in a netsam app, a Google Maps link shows the map as a
+web page. The back button returns to the site.
+
+**To use the Google Maps app instead:** MDMesh → the phone's configuration
+→ **Google Maps** (`com.google.android.apps.maps`) → **Install** and
+**show in kiosk**. The kiosk then also has a Google Maps icon.
+
+**Why:** Maps always opens as an app of its own, and a kiosk opens only
+the apps it shows. The phone's camera is different: it opens inside the
+app that asks for it.
+
 ## Remove "MDMesh Kiosk" from the top of the kiosk
 
 **What you see:** the kiosk's app grid has the title **MDMesh Kiosk**.

@@ -60,6 +60,9 @@
           anyResources = true;
           # Photos are taken on the spot, never picked (owner's decision).
           newPhotosOnly = true;
+          # Only the basics are locked down: no address bar, and the app starts
+          # on the site (owner's decision).
+          openLinks = true;
         }
         // args);
 

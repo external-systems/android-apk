@@ -2,7 +2,9 @@ package systems.external.webapk;
 
 import android.Manifest;
 import android.app.Activity;
+import android.app.ActivityManager;
 import android.app.AlertDialog;
+import android.app.admin.DevicePolicyManager;
 import android.content.ActivityNotFoundException;
 import android.content.ClipData;
 import android.content.DialogInterface;
@@ -46,6 +48,9 @@ import java.util.Set;
  *       images from img.shields.io, and, in an app built with
  *       any_resources, whatever https content an allowed page embeds
  *       (scripts, fonts, data, frames).</li>
+ *   <li>In an app built with open_links, links lead to any https site, still
+ *       with no address bar. Google Maps links open the Google Maps app when
+ *       the phone allows it.</li>
  *   <li>No address bar, no new windows, no downloads, no file or content
  *       access, no "Web search" or "Share" on selected text.</li>
  *   <li>JavaScript and DOM storage are on. The camera is offered only to the
@@ -65,6 +70,7 @@ public final class MainActivity extends Activity {
     private static final int REQUEST_CAMERA_FOR_PHOTO = 4;
     private static final Set<String> IMAGE_EXTENSIONS = new HashSet<>(Arrays.asList(
             ".jpg", ".jpeg", ".png", ".gif", ".webp", ".heic", ".heif"));
+    private static final String MAPS = "com.google.android.apps.maps";
     private static final String VIDEO = PermissionRequest.RESOURCE_VIDEO_CAPTURE;
 
     private final Set<String> allowedHosts = new HashSet<>();
@@ -72,6 +78,7 @@ public final class MainActivity extends Activity {
     private final Set<String> imageHosts = new HashSet<>();
     private boolean anyResources;
     private boolean newPhotosOnly;
+    private boolean openLinks;
     private WebView web;
     private PermissionRequest pendingCamera;
     private ValueCallback<Uri[]> pendingFile;
@@ -91,6 +98,7 @@ public final class MainActivity extends Activity {
         }
         anyResources = getResources().getBoolean(R.bool.any_resources);
         newPhotosOnly = getResources().getBoolean(R.bool.new_photos_only);
+        openLinks = getResources().getBoolean(R.bool.open_links);
 
         web = new WebView(this);
         setContentView(web);
@@ -184,6 +192,40 @@ public final class MainActivity extends Activity {
         return anyResources && !request.isForMainFrame() && httpsHost(request.getUrl()) != null;
     }
 
+    /** A Google Maps page: www.google.com/maps or maps.google.com. */
+    private static boolean isMap(Uri uri) {
+        String host = httpsHost(uri);
+        if ("maps.google.com".equals(host)) {
+            return true;
+        }
+        String path = uri.getPath();
+        return ("www.google.com".equals(host) || "google.com".equals(host)) && path != null
+                && (path.equals("/maps") || path.startsWith("/maps/"));
+    }
+
+    /** Opens the Google Maps app. False: it is not there, or the kiosk does not allow it. */
+    private boolean openMap(Uri uri) {
+        // Maps runs in a task of its own, which a kiosk refuses without an
+        // error unless Maps is one of its apps.
+        ActivityManager activities = getSystemService(ActivityManager.class);
+        DevicePolicyManager policy = getSystemService(DevicePolicyManager.class);
+        if (activities.getLockTaskModeState() == ActivityManager.LOCK_TASK_MODE_LOCKED
+                && !policy.isLockTaskPermitted(MAPS)) {
+            return false;
+        }
+        try {
+            startActivity(new Intent(Intent.ACTION_VIEW, uri).setPackage(MAPS));
+            return true;
+        } catch (ActivityNotFoundException | SecurityException e) {
+            return false;
+        }
+    }
+
+    /** A page outside the allow lists, when the app is built with open_links. */
+    private boolean allowedLink(WebResourceRequest request) {
+        return openLinks && request.isForMainFrame() && httpsHost(request.getUrl()) != null;
+    }
+
     private void toast(String text) {
         Toast.makeText(this, text, Toast.LENGTH_SHORT).show();
     }
@@ -194,6 +236,9 @@ public final class MainActivity extends Activity {
             Uri uri = request.getUrl();
             if (allowed(uri) || allowedResource(request)) {
                 return false;
+            }
+            if (allowedLink(request)) {
+                return isMap(uri) && openMap(uri);
             }
             String host = uri.getHost() != null ? uri.getHost() : uri.getScheme();
             toast(getString(R.string.blocked_page, host));
@@ -206,7 +251,7 @@ public final class MainActivity extends Activity {
             String scheme = uri.getScheme() == null ? "" : uri.getScheme().toLowerCase(Locale.ROOT);
             // data: and blob: stay in the page (a camera snapshot, say).
             if (scheme.equals("data") || scheme.equals("blob") || allowed(uri)
-                    || allowedImage(request) || allowedResource(request)) {
+                    || allowedImage(request) || allowedResource(request) || allowedLink(request)) {
                 return null;
             }
             return new WebResourceResponse("text/plain", "utf-8", 403, "Blocked",

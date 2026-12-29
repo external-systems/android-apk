@@ -28,6 +28,10 @@
   # A file input for images only takes a new photo from the camera, never an
   # old one. Other file inputs open the file picker.
   newPhotosOnly ? false,
+  # Links lead to any https site, not only the allowed hosts and domains.
+  # The camera stays with those. Google Maps links open the Google Maps app
+  # when the phone allows it.
+  openLinks ? false,
   versionCode,
   versionName,
   # Signing: an Android update must carry the first install's signature.
@@ -72,6 +76,7 @@
     ${stringArray "allowed_domains" allowedDomains}
     ${stringArray "image_hosts" imageHosts}
         <bool name="any_resources">${lib.boolToString anyResources}</bool>
+        <bool name="open_links">${lib.boolToString openLinks}</bool>
         <bool name="new_photos_only">${lib.boolToString newPhotosOnly}</bool>
         <string name="blocked_page">Blocked: %1$s is outside this app</string>
         <string name="blocked_download">Downloads are turned off in this app</string>
@@ -142,7 +147,7 @@ in
     '';
 
     passthru = {
-      inherit allowedDomains anyResources appId hosts imageHosts newPhotosOnly startUrl;
+      inherit allowedDomains anyResources appId hosts imageHosts newPhotosOnly openLinks startUrl;
       # What scripts/mdmesh-upload.sh reads.
       mdmesh = {
         inherit appId appName versionCode versionName;
