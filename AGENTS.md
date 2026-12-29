@@ -7,6 +7,7 @@ A demo of a locked-down Android web app built by Nix: `packages.x86_64-linux.apk
 - The flake side: `flake-parts/apk.nix` (`packages.apk`, `packages.default`, `packages.apk-netsam`, `packages.apk-netsam-dev`, `packages.apk-wifi`, a check for each, and the androidenv nixpkgs that accepts the Android SDK license and allows only androidenv's unfree packages).
 - The upload to MDMesh: `mdmesh-upload` (`devenv.nix`, `scripts/mdmesh-upload.{sh,py}`); its password reference is in `.env.schema`.
 - The pages the APK is tested against: `documentation/docs/camera.md`, `lockdown.md`, `javascripts/demo.js` (camera button, blocked links and requests).
+- The emulator tests: `android/test/` (`apk-test.py`; `kiosk/` is the device owner that locks the emulator).
 - The standard files (`flake.nix`, `devenv.*`, `documentation/`, `.github/`, `.vscode/`) are the same in every org repo: `references/flake-standard.md` in the external-systems skill. CI changes are pkgs PRs, never made here.
 
 ## Tool loop
@@ -16,12 +17,17 @@ A demo of a locked-down Android web app built by Nix: `packages.x86_64-linux.apk
 - `nix build .#apk`, `.#apk-netsam`, `.#apk-netsam-dev` or `.#apk-wifi` (x86_64-linux only; the remote builder may take it). Inspect it with the build tools' `aapt2 dump badging` and `apksigner verify --print-certs`.
 - After `nix flake update org-pkgs`, run `sync-locks` in the same commit.
 - `mdmesh-upload [netsam|netsam-dev|wifi|all]` puts the committed app (default: `netsam`) in the live MDMesh library (one 1Password approval) and changes no phone. `--assign <id>` changes every phone on that configuration: only on the owner's word.
+- `apk-test [web|wifi]` after a change to an app: the APKs in an emulator's locked kiosk (photo, file, links, maps; Wi-Fi passwords). By hand, needs KVM and the internet. Say in the PR what passed.
+- `mdmesh-status [configuration]` reads the phones' check-ins and installs; `mdmesh-api <command>` changes the live server: only on the owner's word. Wait for a phone (10 minutes per check-in) in the background.
 - VM tests: `vm-test --list`, `vm-test <name>` (local KVM) or `vm-test <name> --remote` (remote builder). Exit code is the result; logs in `.vm-tests/<name>/`.
+
+## Who uses the pilots
+Drivers, on company phones without a SIM: Wi-Fi in the truck and the warehouse is their only network. The website works whole inside the app, minus the browser's address bar; when unsure, choose the less strict option. Photos are always new ones. Downloads stay off (owner's decision: drivers need none).
 
 ## Rules
 - The demo key in `android/signing/` is public on purpose (owner's decision): demos only, plus the `apk-netsam` and `apk-netsam-dev` pilots until each gets its own key. A real app's key lives in 1Password and comes in through varlock at signing time, never in git or the Nix store.
 - The lockdown lives in `MainActivity.java`: keep the host check on navigation (`shouldOverrideUrlLoading`), on every request (`shouldInterceptRequest`; the only exceptions, never the main frame: `allowedImage`, images from `imageHosts`, and `allowedResource`, any https content inside a page when the app sets `anyResources`, as the netsam pilots do) and on camera requests (`onPermissionRequest`). An app that sets `openLinks`, as the netsam pilots do, lets links lead to any https site (`allowedLink`) and Google Maps links to the Maps app (`openMap`); the owner wants those pilots open rather than strict, the demo stays strict. Add a permission to the manifest only with a matching check, and update `lockdown.md` with it.
-- The Wi-Fi app targets SDK 28 on purpose: from 29 on, Android ignores an app that saves and joins networks for the whole phone. Never raise it. It opens no other app or screen, asks for no INTERNET, and never writes a password to a log.
+- The Wi-Fi app (`android/wifi`) opens no other app or screen and keeps passwords out of logs. Its build fails on another target SDK than 28 or an INTERNET permission.
 - Java 8 source with no lambdas: javac compiles against `android.jar`, which has no `LambdaMetafactory`.
 - `versionCode` is the commit time (`self.lastModified`), so each commit updates the installed app; never lower it.
 - Load the `nix-style` skill before editing any `.nix` file.

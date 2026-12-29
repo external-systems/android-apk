@@ -25,21 +25,20 @@
       };
     };
 
-    # What every APK here shares: the build tools, the version, the demo key.
+    # What every APK here shares: the version and the demo key.
+    buildArgs = {
+      # Each commit is newer than the last, so MDMesh and Android take a
+      # new build as an update. Fits Android's int32 until 2038.
+      versionCode = lib.max 1 self.lastModified;
+      versionName = "${self.lastModifiedDate}-${self.shortRev or self.dirtyShortRev or "dirty"}";
+      # PUBLIC demo key, committed on purpose: anyone can sign an "update"
+      # with it. A real app gets its own key from 1Password (varlock).
+      keystore = self + /android/signing/demo-only.p12;
+      keystorePassword = "android-apk-demo";
+      keyAlias = "demo";
+    };
     mkApkFrom = package: args:
-      pkgs.callPackage package ({
-          inherit (androidPkgs) androidenv;
-          # Each commit is newer than the last, so MDMesh and Android take a
-          # new build as an update. Fits Android's int32 until 2038.
-          versionCode = lib.max 1 self.lastModified;
-          versionName = "${self.lastModifiedDate}-${self.shortRev or self.dirtyShortRev or "dirty"}";
-          # PUBLIC demo key, committed on purpose: anyone can sign an "update"
-          # with it. A real app gets its own key from 1Password (varlock).
-          keystore = self + /android/signing/demo-only.p12;
-          keystorePassword = "android-apk-demo";
-          keyAlias = "demo";
-        }
-        // args);
+      pkgs.callPackage package (buildArgs // {inherit (androidPkgs) androidenv;} // args);
 
     mkApk = mkApkFrom (self + /android/package.nix);
 
@@ -91,12 +90,30 @@
       appId = "systems.external.wifi";
       appName = "Wi-Fi";
     };
+
+    # `apk-test`, in legacyPackages: neither `check` nor a build of all
+    # packages should fetch an emulator.
+    apk-test = pkgs.callPackage (self + /android/test/package.nix) {
+      inherit (androidPkgs) androidenv;
+      inherit buildArgs;
+      apks = {
+        # The Netsam options on a site of ours: tests leave the live one alone.
+        web = mkNetsamApk {
+          pname = "web-test";
+          appId = "systems.external.androidapk.test";
+          appName = "Web app test";
+          startUrl = "https://android-apk.external.systems/";
+        };
+        wifi = apk-wifi;
+      };
+    };
   in
     lib.mkIf (system == "x86_64-linux") {
       packages = {
         inherit apk apk-netsam apk-netsam-dev apk-wifi;
         default = apk;
       };
+      legacyPackages = {inherit apk-test;};
       # `check` builds every APK before every push.
       checks = {inherit apk apk-netsam apk-netsam-dev apk-wifi;};
     };

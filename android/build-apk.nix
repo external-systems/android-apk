@@ -32,6 +32,9 @@
   buildToolsVersion ? "35.0.0",
   minSdk ? 24,
   targetSdk ? platformVersion,
+  # Shell that fails the build when the finished APK breaks a rule of the
+  # app. `build/badging` holds what aapt2 reads from it.
+  verify ? "",
   passthru ? {},
 }: let
   android = androidenv.composeAndroidPackages {
@@ -98,6 +101,8 @@ in
       apksigner sign --ks ${keystore} --ks-pass pass:${keystorePassword} \
         --ks-key-alias ${keyAlias} --out build/${pname}.apk build/aligned.apk
       apksigner verify build/${pname}.apk
+      aapt2 dump badging build/${pname}.apk > build/badging
+      ${verify}
       runHook postBuild
     '';
 
