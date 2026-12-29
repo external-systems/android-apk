@@ -38,7 +38,8 @@ down:
 - The camera works on `netsam.com` and its subdomains only.
 - Uploads work. A field for photos only opens the camera
   (`newPhotosOnly`).
-- Downloads and printing do not work yet.
+- Downloads are off: only drivers use the apps, and they need none.
+  Printing is not built.
 
 !!! warning "Signed with the public demo key"
     Fine for a pilot. Before real use, give each its own key; phones must
@@ -83,6 +84,29 @@ takes a typed name, for a network that hides its own.
   joined here, but its password cannot be changed here.
 - It targets Android 9 (SDK 28): Android lets newer apps only suggest a
   network. A future Android may refuse to install it.
+- Tried on a real phone: joining and changing between networks works.
+
+## Test the apps
+
+```sh
+apk-test        # everything; or: apk-test web, apk-test wifi
+```
+
+It starts an Android 16 emulator, locks it to one app as MDMesh's kiosk
+does, and checks:
+
+| Test | Checks |
+|---|---|
+| `photo` | a photo field opens the camera and the photo reaches the page |
+| `file` | a field for other files opens the file picker |
+| `links` | an https link opens in the app and Back returns; plain http is blocked |
+| `maps` | a map link opens in the app, or in Google Maps when the kiosk shows it |
+| `wifi` | a wrong password is refused, the right one joins, Wi-Fi off and on |
+
+The web tests use a build with the Netsam options on this docs site, so
+they never touch the live one. It needs KVM and the internet, takes a few
+minutes, and is not part of `check`. The first run downloads the
+emulator. Failures leave a screenshot and a log in `.apk-tests/`.
 
 ## Upload the apps with one command
 
@@ -102,6 +126,19 @@ mdmesh-upload --assign 4 netsam  # and install it through configuration 4
 - Running it twice is safe: a version that is there already is skipped.
 - It uploads the commit you are on. For the latest: `git switch main &&
   git pull` first.
+
+## See and change the live server
+
+```sh
+mdmesh-status                            # Test v1: check-ins, installs, kiosk apps
+mdmesh-api background wallpaper.png 4    # the kiosk's background
+mdmesh-api grant <package> 4 CAMERA      # a permission, so nobody is asked
+mdmesh-api unassign <package> 4          # out of the kiosk; --uninstall: off the phones
+```
+
+1Password asks once per command. `mdmesh-api` runs the script of the
+mdmesh skill from the clone in `~/external-systems/skills`, reads every
+change back and fails when the server did not keep it.
 
 ## Put it on a phone with MDMesh
 

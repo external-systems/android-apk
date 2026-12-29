@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The emulator's device owner (apk-test): locks the phone to the app under test. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="systems.external.kiosktest">
+
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+        </intent>
+    </queries>
+
+    <application android:label="@string/app_name">
+        <activity
+            android:name="systems.external.kiosktest.KioskActivity"
+            android:exported="true"
+            android:launchMode="singleTask" />
+        <receiver
+            android:name="systems.external.kiosktest.OwnerReceiver"
+            android:exported="true"
+            android:permission="android.permission.BIND_DEVICE_ADMIN">
+            <meta-data
+                android:name="android.app.device_admin"
+                android:resource="@xml/admin" />
+            <intent-filter>
+                <action android:name="android.app.action.DEVICE_ADMIN_ENABLED" />
+            </intent-filter>
+        </receiver>
+    </application>
+</manifest>
