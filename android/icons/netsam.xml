@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Launcher icon of the netsam apps: the N of the netsam logo, redrawn
+     without the word below it, on a white rounded square. The square is the
+     only fill: flake-parts/apk.nix recolors it for apk-netsam-dev. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M24,4h60a20,20 0 0,1 20,20v60a20,20 0 0,1 -20,20h-60a20,20 0 0,1 -20,-20v-60a20,20 0 0,1 20,-20z" />
+    <!-- The logo in its own coordinates, scaled into the square. -->
+    <group
+        android:scaleX="0.108"
+        android:scaleY="0.108"
+        android:translateX="0"
+        android:translateY="12.42">
+        <!-- Left and right bar, then the diagonal over both -->
+        <path
+            android:strokeColor="#FF4912"
+            android:strokeWidth="195"
+            android:strokeLineCap="round"
+            android:pathData="M259,142V628" />
+        <path
+            android:strokeColor="#FFFFFF"
+            android:strokeWidth="15"
+            android:pathData="M259,142V594 M229,628a30,30 0 1,0 60,0a30,30 0 1,0 -60,0z" />
+        <path
+            android:strokeColor="#781AFF"
+            android:strokeWidth="195"
+            android:strokeLineCap="round"
+            android:pathData="M741,142V628" />
+        <path
+            android:strokeColor="#FFFFFF"
+            android:strokeWidth="15"
+            android:pathData="M741,176V628 M711,142a30,30 0 1,0 60,0a30,30 0 1,0 -60,0z" />
+        <path
+            android:strokeColor="#0776F8"
+            android:strokeWidth="195"
+            android:strokeLineCap="round"
+            android:pathData="M259,142L741,628" />
+        <path
+            android:strokeColor="#FFFFFF"
+            android:strokeWidth="15"
+            android:pathData="M283,166L717,604 M229,142a30,30 0 1,0 60,0a30,30 0 1,0 -60,0z M711,628a30,30 0 1,0 60,0a30,30 0 1,0 -60,0z" />
+    </group>
+</vector>

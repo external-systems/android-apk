@@ -17,7 +17,7 @@ too (`checks.apk`), so every PR proves it still builds.
 | Output | App | Package | Starts at |
 |---|---|---|---|
 | `apk-netsam` | BFS Apps (blue icon) | `com.netsam.bfsapps` | `https://bfsapps.netsam.com/bfslogin` |
-| `apk-netsam-dev` | BFS Dev (orange icon) | `com.netsam.bfsdev` | `https://bfsdev.netsam.com/bfslogin` |
+| `apk-netsam-dev` | BFS Dev (dark icon) | `com.netsam.bfsdev` | `https://bfsdev.netsam.com/bfslogin` |
 
 ```sh
 nix build .#apk-netsam

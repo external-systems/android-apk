@@ -67,7 +67,7 @@
       pname = "netsam-bfsapps";
       appId = "com.netsam.bfsapps";
       appName = "BFS Apps";
-      icon = self + /android/icons/bfs.xml;
+      icon = self + /android/icons/netsam.xml;
       startUrl = "https://bfsapps.netsam.com/bfslogin";
     };
 
@@ -75,8 +75,8 @@
       pname = "netsam-bfsdev";
       appId = "com.netsam.bfsdev";
       appName = "BFS Dev";
-      # The BFS logo in orange: both apps can sit side by side in a kiosk.
-      icon = pkgs.writeText "bfs-dev.xml" (builtins.replaceStrings ["#0E75BA"] ["#D9480F"] (builtins.readFile (self + /android/icons/bfs.xml)));
+      # On a dark square: both apps can sit side by side in a kiosk.
+      icon = pkgs.writeText "netsam-dev.xml" (builtins.replaceStrings [''fillColor="#FFFFFF"''] [''fillColor="#1F2430"''] (builtins.readFile (self + /android/icons/netsam.xml)));
       startUrl = "https://bfsdev.netsam.com/bfslogin";
     };
   in
