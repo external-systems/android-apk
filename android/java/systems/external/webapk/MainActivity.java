@@ -2,12 +2,16 @@ package systems.external.webapk;
 
 import android.Manifest;
 import android.app.Activity;
+import android.app.AlertDialog;
 import android.content.ActivityNotFoundException;
+import android.content.ClipData;
+import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.provider.MediaStore;
 import android.view.ActionMode;
 import android.view.Menu;
 import android.view.MenuItem;
@@ -45,7 +49,8 @@ import java.util.Set;
  *   <li>No address bar, no new windows, no downloads, no file or content
  *       access, no "Web search" or "Share" on selected text.</li>
  *   <li>JavaScript and DOM storage are on. The camera is offered only to the
- *       allowed hosts, for getUserMedia() and photo inputs.</li>
+ *       allowed hosts, for getUserMedia() and photo inputs. A photo input
+ *       opens the phone's own camera app, which writes to PhotoProvider.</li>
  * </ul>
  *
  * The start URL and the allow lists come from res/values/config.xml, which the
@@ -54,6 +59,8 @@ import java.util.Set;
 public final class MainActivity extends Activity {
     private static final int REQUEST_CAMERA = 1;
     private static final int REQUEST_FILE = 2;
+    private static final int REQUEST_PHOTO = 3;
+    private static final int REQUEST_CAMERA_FOR_PHOTO = 4;
     private static final String VIDEO = PermissionRequest.RESOURCE_VIDEO_CAPTURE;
 
     private final Set<String> allowedHosts = new HashSet<>();
@@ -63,6 +70,7 @@ public final class MainActivity extends Activity {
     private WebView web;
     private PermissionRequest pendingCamera;
     private ValueCallback<Uri[]> pendingFile;
+    private Uri pendingPhoto;
 
     @Override
     protected void onCreate(Bundle state) {
@@ -233,24 +241,111 @@ public final class MainActivity extends Activity {
                 pendingFile.onReceiveValue(null);
             }
             pendingFile = callback;
-            try {
-                startActivityForResult(params.createIntent(), REQUEST_FILE);
-                return true;
-            } catch (ActivityNotFoundException e) {
-                // A kiosk may not allow the system file picker.
-                pendingFile = null;
-                toast(getString(R.string.blocked_picker));
-                return false;
+            // createIntent() is a file picker only: it ignores `capture`.
+            if (!acceptsPhoto(params)) {
+                pickFile(params);
+            } else if (params.isCaptureEnabled()) {
+                takePhoto();
+            } else {
+                askPhotoOrFile(params);
+            }
+            return true;
+        }
+    }
+
+    /** Whether a file input takes a JPEG: it says so, or names no type. */
+    private static boolean acceptsPhoto(WebChromeClient.FileChooserParams params) {
+        boolean named = false;
+        for (String accept : params.getAcceptTypes()) {
+            for (String part : accept.split(",")) {
+                String type = part.trim().toLowerCase(Locale.ROOT);
+                if (type.equals("*/*") || type.equals("image/*") || type.equals("image/jpeg")
+                        || type.equals("image/jpg") || type.equals(".jpg") || type.equals(".jpeg")) {
+                    return true;
+                }
+                named |= !type.isEmpty();
             }
         }
+        return !named;
+    }
+
+    private void askPhotoOrFile(final WebChromeClient.FileChooserParams params) {
+        new AlertDialog.Builder(this)
+                .setItems(new String[] {getString(R.string.take_photo), getString(R.string.choose_file)},
+                        new DialogInterface.OnClickListener() {
+                            @Override
+                            public void onClick(DialogInterface dialog, int which) {
+                                if (which == 0) {
+                                    takePhoto();
+                                } else {
+                                    pickFile(params);
+                                }
+                            }
+                        })
+                .setOnCancelListener(new DialogInterface.OnCancelListener() {
+                    @Override
+                    public void onCancel(DialogInterface dialog) {
+                        finishFile(null);
+                    }
+                })
+                .show();
+    }
+
+    private void pickFile(WebChromeClient.FileChooserParams params) {
+        try {
+            startActivityForResult(params.createIntent(), REQUEST_FILE);
+        } catch (ActivityNotFoundException e) {
+            // A kiosk may not allow the system file picker.
+            toast(getString(R.string.blocked_picker));
+            finishFile(null);
+        }
+    }
+
+    private void takePhoto() {
+        // An app that declares CAMERA must hold it to open the camera app.
+        if (checkSelfPermission(Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(new String[] {Manifest.permission.CAMERA}, REQUEST_CAMERA_FOR_PHOTO);
+            return;
+        }
+        pendingPhoto = PhotoProvider.newPhoto(this);
+        int grants = Intent.FLAG_GRANT_WRITE_URI_PERMISSION | Intent.FLAG_GRANT_READ_URI_PERMISSION;
+        Intent camera = new Intent(MediaStore.ACTION_IMAGE_CAPTURE)
+                .putExtra(MediaStore.EXTRA_OUTPUT, pendingPhoto)
+                .addFlags(grants);
+        camera.setClipData(ClipData.newRawUri("", pendingPhoto));
+        try {
+            startActivityForResult(camera, REQUEST_PHOTO);
+        } catch (ActivityNotFoundException | SecurityException e) {
+            toast(getString(R.string.blocked_camera));
+            finishFile(null);
+        }
+    }
+
+    /** Answers the page's file input. Null: nothing chosen, and it can ask again. */
+    private void finishFile(Uri[] files) {
+        if (pendingFile != null) {
+            pendingFile.onReceiveValue(files);
+        }
+        pendingFile = null;
+        pendingPhoto = null;
     }
 
     @Override
     public void onRequestPermissionsResult(int code, String[] permissions, int[] results) {
+        boolean granted = results.length > 0 && results[0] == PackageManager.PERMISSION_GRANTED;
+        if (code == REQUEST_CAMERA_FOR_PHOTO) {
+            if (granted) {
+                takePhoto();
+            } else {
+                toast(getString(R.string.blocked_camera));
+                finishFile(null);
+            }
+            return;
+        }
         if (code != REQUEST_CAMERA || pendingCamera == null) {
             return;
         }
-        if (results.length > 0 && results[0] == PackageManager.PERMISSION_GRANTED) {
+        if (granted) {
             pendingCamera.grant(new String[] {VIDEO});
         } else {
             pendingCamera.deny();
@@ -260,9 +355,14 @@ public final class MainActivity extends Activity {
 
     @Override
     protected void onActivityResult(int code, int result, Intent data) {
-        if (code == REQUEST_FILE && pendingFile != null) {
-            pendingFile.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(result, data));
-            pendingFile = null;
+        if (code == REQUEST_FILE) {
+            finishFile(WebChromeClient.FileChooserParams.parseResult(result, data));
+            return;
+        }
+        if (code == REQUEST_PHOTO) {
+            boolean taken = result == RESULT_OK && pendingPhoto != null
+                    && PhotoProvider.isTaken(this, pendingPhoto);
+            finishFile(taken ? new Uri[] {pendingPhoto} : null);
             return;
         }
         super.onActivityResult(code, result, data);

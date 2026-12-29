@@ -30,6 +30,15 @@ buttons allowed in MDMesh, and 3-button navigation fixed it.
 !!! tip "New phones"
     Set 3-button navigation before you turn on kiosk mode.
 
+## A "take photo" button opens an empty picker
+
+**What you see:** a web page's photo button shows a photo or file picker,
+with no camera. A scanner in the page, with a live picture, does work.
+
+**Fix:** update the app to a build from 29 December 2026 or later. Older
+builds always opened the picker. Which button opens what:
+[Camera](camera.md#2-photo-input).
+
 ## Remove "MDMesh Kiosk" from the top of the kiosk
 
 **What you see:** the kiosk's app grid has the title **MDMesh Kiosk**.

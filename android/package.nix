@@ -1,5 +1,5 @@
 # A locked-down WebView APK for one site, built without Gradle: aapt2 links
-# the resources, javac and d8 compile the one activity, zipalign and
+# the resources, javac and d8 compile the code, zipalign and
 # apksigner finish it. The Android tools come from nixpkgs' androidenv, so
 # the build needs no Maven repository and no network beyond the SDK
 # downloads androidenv pins.
@@ -72,6 +72,9 @@
         <string name="blocked_page">Blocked: %1$s is outside this app</string>
         <string name="blocked_download">Downloads are turned off in this app</string>
         <string name="blocked_picker">No file picker is allowed on this device</string>
+        <string name="blocked_camera">The camera is not allowed on this device</string>
+        <string name="take_photo">Take photo</string>
+        <string name="choose_file">Choose a file</string>
     </resources>
   '';
 in
@@ -95,6 +98,8 @@ in
       mkdir -p build/gen build/classes build/dex res/values
       cp "$configXmlPath" res/values/config.xml
       ${lib.optionalString (icon != null) "cp ${icon} res/drawable/ic_launcher.xml"}
+
+      substituteInPlace AndroidManifest.xml --replace-fail @appId@ ${appId}
 
       aapt2 compile --dir res -o build/res.zip
       aapt2 link -o build/base.apk -I ${androidJar} \

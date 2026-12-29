@@ -37,19 +37,28 @@ Who allows the camera:
 
 ## 2. Photo input
 
-A plain HTML file input with `capture`. Android hands it to its own
-picker or camera app.
+A plain HTML file input with `capture`. The app opens the phone's own
+camera app and hands the photo to the page.
 
 <div class="cam-demo" markdown="0">
   <p><input id="cam-file" type="file" accept="image/*" capture="environment"></p>
   <p><img id="cam-file-photo" alt="" style="width: 100%; max-width: 480px; border-radius: 6px;"></p>
 </div>
 
-!!! warning "In a kiosk, prefer the live camera"
-    The photo input opens another app (the picker or camera). A kiosk
-    only lets its own apps open, so on a kiosk phone the input may do
-    nothing; the app then shows "No file picker is allowed on this
-    device". The live camera above stays inside the app.
+| The page's input | What opens |
+|---|---|
+| `accept="image/*" capture` | The camera |
+| `accept="image/*"`, `.jpg`, or no `accept` | A choice: **Take photo** or **Choose a file** |
+| Another type, such as `accept="application/pdf"` | The file picker |
+
+- **In a kiosk** the camera opens on top of the app, and the kiosk stays
+  locked. It was tested in lock task mode with the features MDMesh turns
+  on, on an Android 14 emulator.
+- **"The camera is not allowed on this device"**: the app has no camera
+  permission, or the phone has no camera app. In MDMesh set **Camera** to
+  **Grant**, and do not remove or hide the phone's camera app.
+- **The photo** goes to the app's own cache, not the gallery. It is
+  deleted when a later photo is taken, once it is a day old.
 
 ## How the app allows it
 
