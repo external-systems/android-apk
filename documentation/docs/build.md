@@ -16,7 +16,7 @@ too (`checks.apk`), so every PR proves it still builds.
 
 | Output | App | Package | Starts at |
 |---|---|---|---|
-| `apk-netsam` | BFS Apps (blue icon) | `com.netsam.bfsapps` | `https://bfsapps.netsam.com/bfslogin` |
+| `apk-netsam` | BFS Apps (white icon) | `com.netsam.bfsapps` | `https://bfsapps.netsam.com/bfslogin` |
 | `apk-netsam-dev` | BFS Dev (dark icon) | `com.netsam.bfsdev` | `https://bfsdev.netsam.com/bfslogin` |
 
 ```sh
@@ -25,16 +25,20 @@ ls result/
 # netsam-bfsapps.apk  netsam-bfsapps.apk.sha256
 ```
 
-They are two apps, so a phone can have both. The lockdown is the same:
+They are two apps, so a phone can have both. Only the basics are locked
+down:
 
-- Pages: only `netsam.com` and its subdomains, https only. A link to any
-  other site is blocked, and the message names the site.
-- Inside those pages, scripts, fonts, data and frames load from any https
-  host (`anyResources`): the login page's badge scanner comes from
-  `unpkg.com`, and pages behind the login may need others.
-- A page that sends the user to another site, such as an outside sign-in,
-  needs that host in `allowedHosts`.
-- No address bar, new windows or downloads, as in the demo.
+- No address or search bar. The app starts on the site, and the back
+  button leads back to it.
+- Links work, also to other https sites (`openLinks`). A Google Maps link
+  opens the Google Maps app when the kiosk shows that app, else the map
+  opens in this one.
+- Pages load scripts, fonts, data and frames from any https host
+  (`anyResources`): the login page's badge scanner comes from `unpkg.com`.
+- The camera works on `netsam.com` and its subdomains only.
+- Uploads work. A field for photos only opens the camera
+  (`newPhotosOnly`).
+- Downloads and printing do not work yet.
 
 !!! warning "Signed with the public demo key"
     Fine for a pilot. Before real use, give each its own key; phones must
@@ -140,6 +144,7 @@ pkgs.callPackage (self + /android/package.nix) {
   imageHosts = ["img.shields.io"];      # images only, from these hosts
   anyResources = false;                 # true: pages may load content from any https host
   newPhotosOnly = false;                # true: image inputs take a new photo, never an old one
+  openLinks = false;                    # true: links may lead to any https site
   versionCode = lib.max 1 self.lastModified;
   versionName = "1.0";
   keystore = ...;                     # the app's own key, not the demo key
