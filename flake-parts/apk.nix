@@ -58,6 +58,8 @@
           # The login page's badge scanner comes from unpkg.com, and the pages
           # behind the login may need hosts nobody has listed (owner's decision).
           anyResources = true;
+          # Photos are taken on the spot, never picked (owner's decision).
+          newPhotosOnly = true;
         }
         // args);
 

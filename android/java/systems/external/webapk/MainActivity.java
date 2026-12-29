@@ -50,7 +50,8 @@ import java.util.Set;
  *       access, no "Web search" or "Share" on selected text.</li>
  *   <li>JavaScript and DOM storage are on. The camera is offered only to the
  *       allowed hosts, for getUserMedia() and photo inputs. A photo input
- *       opens the phone's own camera app, which writes to PhotoProvider.</li>
+ *       opens the phone's own camera app, which writes to PhotoProvider. An
+ *       app built with new_photos_only never opens a file picker.</li>
  * </ul>
  *
  * The start URL and the allow lists come from res/values/config.xml, which the
@@ -67,6 +68,7 @@ public final class MainActivity extends Activity {
     private final Set<String> allowedDomains = new HashSet<>();
     private final Set<String> imageHosts = new HashSet<>();
     private boolean anyResources;
+    private boolean newPhotosOnly;
     private WebView web;
     private PermissionRequest pendingCamera;
     private ValueCallback<Uri[]> pendingFile;
@@ -85,6 +87,7 @@ public final class MainActivity extends Activity {
             imageHosts.add(host.toLowerCase(Locale.ROOT));
         }
         anyResources = getResources().getBoolean(R.bool.any_resources);
+        newPhotosOnly = getResources().getBoolean(R.bool.new_photos_only);
 
         web = new WebView(this);
         setContentView(web);
@@ -244,7 +247,7 @@ public final class MainActivity extends Activity {
             // createIntent() is a file picker only: it ignores `capture`.
             if (!acceptsPhoto(params)) {
                 pickFile(params);
-            } else if (params.isCaptureEnabled()) {
+            } else if (newPhotosOnly || params.isCaptureEnabled()) {
                 takePhoto();
             } else {
                 askPhotoOrFile(params);
@@ -292,6 +295,11 @@ public final class MainActivity extends Activity {
     }
 
     private void pickFile(WebChromeClient.FileChooserParams params) {
+        if (newPhotosOnly) {
+            toast(getString(R.string.blocked_files));
+            finishFile(null);
+            return;
+        }
         try {
             startActivityForResult(params.createIntent(), REQUEST_FILE);
         } catch (ActivityNotFoundException e) {

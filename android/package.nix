@@ -25,6 +25,9 @@
   # Let the allowed pages load scripts, fonts, data and frames from any https
   # host. The page itself still never leaves the allowed hosts and domains.
   anyResources ? false,
+  # File inputs take a new photo from the camera and nothing else: no file
+  # picker, so no old photo and no other file.
+  newPhotosOnly ? false,
   versionCode,
   versionName,
   # Signing: an Android update must carry the first install's signature.
@@ -69,9 +72,11 @@
     ${stringArray "allowed_domains" allowedDomains}
     ${stringArray "image_hosts" imageHosts}
         <bool name="any_resources">${lib.boolToString anyResources}</bool>
+        <bool name="new_photos_only">${lib.boolToString newPhotosOnly}</bool>
         <string name="blocked_page">Blocked: %1$s is outside this app</string>
         <string name="blocked_download">Downloads are turned off in this app</string>
         <string name="blocked_picker">No file picker is allowed on this device</string>
+        <string name="blocked_files">Only new photos can be added in this app</string>
         <string name="blocked_camera">The camera is not allowed on this device</string>
         <string name="take_photo">Take photo</string>
         <string name="choose_file">Choose a file</string>
@@ -138,7 +143,7 @@ in
     '';
 
     passthru = {
-      inherit allowedDomains anyResources appId hosts imageHosts startUrl;
+      inherit allowedDomains anyResources appId hosts imageHosts newPhotosOnly startUrl;
       # What scripts/mdmesh-upload.sh reads.
       mdmesh = {
         inherit appId appName versionCode versionName;
