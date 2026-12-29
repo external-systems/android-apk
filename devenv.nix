@@ -15,6 +15,6 @@
       ]}:$PATH"
       exec bash "$DEVENV_ROOT/scripts/mdmesh-upload.sh" "$@"
     '';
-    description = "mdmesh-upload [--assign CONFIGURATION] [OUTPUT...]: build the netsam.com APKs and put them in the MDMesh library";
+    description = "mdmesh-upload [--assign CONFIGURATION] [netsam|netsam-dev|all]: build the app (default: netsam) and put it in the MDMesh library";
   };
 }
