@@ -7,6 +7,7 @@ A demo of a locked-down Android web app built by Nix: `packages.x86_64-linux.apk
 - The flake side: `flake-parts/apk.nix` (`packages.apk`, `packages.default`, `packages.apk-netsam`, `packages.apk-netsam-dev`, `packages.apk-wifi`, a check for each, and the androidenv nixpkgs that accepts the Android SDK license and allows only androidenv's unfree packages).
 - The upload to MDMesh: `mdmesh-upload` (`devenv.nix`, `scripts/mdmesh-upload.{sh,py}`); its password reference is in `.env.schema`.
 - The pages the APK is tested against: `documentation/docs/camera.md`, `lockdown.md`, `javascripts/demo.js` (camera button, blocked links and requests).
+- `phone-setup`: `android/setup/` (`phone-setup.py` holds the settings and their values; the app only sets the wallpaper).
 - The emulator tests: `android/test/` (`apk-test.py`; `kiosk/` is the device owner that locks the emulator).
 - The standard files (`flake.nix`, `devenv.*`, `documentation/`, `.github/`, `.vscode/`) are the same in every org repo: `references/flake-standard.md` in the external-systems skill. CI changes are pkgs PRs, never made here.
 
@@ -17,7 +18,8 @@ A demo of a locked-down Android web app built by Nix: `packages.x86_64-linux.apk
 - `nix build .#apk`, `.#apk-netsam`, `.#apk-netsam-dev` or `.#apk-wifi` (x86_64-linux only; the remote builder may take it). Inspect it with the build tools' `aapt2 dump badging` and `apksigner verify --print-certs`.
 - After `nix flake update org-pkgs`, run `sync-locks` in the same commit.
 - `mdmesh-upload [netsam|netsam-dev|wifi|all]` puts the committed app (default: `netsam`) in the live MDMesh library (one 1Password approval) and changes no phone. `--assign <id>` changes every phone on that configuration: only on the owner's word.
-- `apk-test [web|wifi]` after a change to an app: the APKs in an emulator's locked kiosk (photo, file, links, maps; Wi-Fi passwords). By hand, needs KVM and the internet. Say in the PR what passed.
+- `phone-setup` writes to every connected phone MDMesh manages: only on the owner's word. `phone-setup --check` only reads.
+- `apk-test [web|wifi|setup]` after a change to an app: the APKs in an emulator's locked kiosk (photo, file, links, maps; Wi-Fi passwords; `phone-setup` twice). By hand, needs KVM and the internet. Say in the PR what passed.
 - `mdmesh-status [configuration]` reads the phones' check-ins and installs; `mdmesh-api <command>` changes the live server: only on the owner's word. Wait for a phone (10 minutes per check-in) in the background.
 - VM tests: `vm-test --list`, `vm-test <name>` (local KVM) or `vm-test <name> --remote` (remote builder). Exit code is the result; logs in `.vm-tests/<name>/`.
 

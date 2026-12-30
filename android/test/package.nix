@@ -9,6 +9,7 @@
   python3,
   # The APKs under test: {web, wifi}.
   apks,
+  phone-setup,
   # build-apk.nix's version and signing arguments.
   buildArgs,
 }: let
@@ -46,7 +47,7 @@
 in
   writeShellApplication {
     name = "apk-test";
-    runtimeInputs = [python3];
+    runtimeInputs = [phone-setup python3];
     text = ''
       export APK_TEST_SDK=${sdk}/libexec/android-sdk
       export APK_TEST_IMAGE=system-images/android-${platformVersion}/google_apis/x86_64

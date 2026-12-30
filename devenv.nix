@@ -11,7 +11,7 @@ in {
   scripts = {
     apk-test = {
       exec = ''exec nix run "$DEVENV_ROOT#apk-test" -- "$@"'';
-      description = "apk-test [web|wifi]: the apps in an Android emulator, locked in a kiosk (KVM; a few minutes)";
+      description = "apk-test [web|wifi|setup]: the apps in an Android emulator, locked in a kiosk (KVM; a few minutes)";
     };
     mdmesh-api = {
       exec = ''
@@ -43,6 +43,10 @@ in {
         exec bash "$DEVENV_ROOT/scripts/mdmesh-upload.sh" "$@"
       '';
       description = "mdmesh-upload [--assign CONFIGURATION] [netsam|netsam-dev|wifi|all]: build the app (default: netsam) and put it in the MDMesh library";
+    };
+    phone-setup = {
+      exec = ''exec nix run "$DEVENV_ROOT#phone-setup" -- "$@"'';
+      description = "phone-setup [--check]: the fleet's Android settings on the phones connected over USB or Wi-Fi";
     };
   };
 }

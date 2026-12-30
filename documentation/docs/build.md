@@ -89,7 +89,7 @@ takes a typed name, for a network that hides its own.
 ## Test the apps
 
 ```sh
-apk-test        # everything; or: apk-test web, apk-test wifi
+apk-test        # everything; or: apk-test web, wifi or setup
 ```
 
 It starts an Android 16 emulator, locks it to one app as MDMesh's kiosk
@@ -102,6 +102,7 @@ does, and checks:
 | `links` | an https link opens in the app and Back returns; plain http is blocked |
 | `maps` | a map link opens in the app, or in Google Maps when the kiosk shows it |
 | `wifi` | a wrong password is refused, the right one joins, Wi-Fi off and on |
+| `setup` | `phone-setup` changes a new phone, then nothing on the second run |
 
 The web tests use a build with the Netsam options on this docs site, so
 they never touch the live one. It needs KVM and the internet, takes a few
@@ -139,6 +140,51 @@ mdmesh-api unassign <package> 4          # out of the kiosk; --uninstall: off th
 1Password asks once per command. `mdmesh-api` runs the script of the
 mdmesh skill from the clone in `~/external-systems/skills`, reads every
 change back and fails when the server did not keep it.
+
+## Set up a phone's Android settings
+
+MDMesh cannot change most of Android's settings. `phone-setup` does, over
+USB or Wi-Fi, on every connected phone at once:
+
+```sh
+phone-setup --check    # what differs; changes nothing
+phone-setup            # set it
+```
+
+It sets the wallpaper (home and lock screen), full brightness, a 30 minute
+screen timeout, no rotation, 3-button navigation, 60 Hz, all volumes at
+their maximum, no notifications on the lock screen, no app with
+notification access, the power menu on the Power button, and turns off
+the Emergency SOS gesture, the assistant on Home and "prevent ringing". On
+a Ulefone also the network speed and the charging animation `Explore`.
+
+- Safe to repeat: it writes only what differs, reads everything back, and
+  fails when a value did not stay.
+- It leaves a phone alone that MDMesh does not manage (`--any` overrides).
+- The wallpaper is `android/setup/wallpaper.png`, or `--wallpaper FILE`. A
+  small app sets it, centered, and is removed again. The first run sets it even when
+  it is the same picture: Android does not say which one it has.
+- Everything stays after a restart but one thing: two Ulefone apps
+  (`com.pri.recordai`, `com.pri.dynamicwindow`) give themselves
+  notification access again each time the phone starts.
+- By hand on each phone: crisis, earthquake and unknown tracker alerts,
+  and emergency location.
+
+Per phone, after enrollment:
+
+1. Leave the kiosk. **Settings → About phone**: tap **Build number** 7
+   times. **Developer options**: turn on **USB debugging**.
+2. Plug it in with a cable that carries data, and tap **Allow**.
+3. Run `phone-setup`, then turn **USB debugging** off.
+
+Over Wi-Fi, with the phone and the computer on the same network, turn on
+**Wireless debugging** instead and open its screen:
+
+```sh
+phone-setup pair ADDRESS:PORT      # "Pair device with pairing code" shows both
+phone-setup connect ADDRESS:PORT   # the port of the main screen: another one
+phone-setup
+```
 
 ## Put it on a phone with MDMesh
 
