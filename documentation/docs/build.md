@@ -153,8 +153,8 @@ phone-setup            # set it
 
 It sets the wallpaper (home and lock screen), full brightness, a 30 minute
 screen timeout, no rotation, 3-button navigation, 60 Hz, all volumes at
-their maximum, no notifications on the lock screen, no app with
-notification access, the power menu on the Power button, and turns off
+their maximum, a 12-hour clock, no notifications on the lock screen, no
+notification dots or light, no app with notification access, the power menu on the Power button, and turns off
 the Emergency SOS gesture, the assistant on Home and "prevent ringing". On
 a Ulefone also the network speed and the charging animation `Explore`.
 
@@ -166,7 +166,8 @@ a Ulefone also the network speed and the charging animation `Explore`.
   it is the same picture: Android does not say which one it has.
 - Everything stays after a restart but one thing: two Ulefone apps
   (`com.pri.recordai`, `com.pri.dynamicwindow`) give themselves
-  notification access again each time the phone starts.
+  notification access again each time the phone starts. Disabling them
+  does not help: the phone enables them again at the next start.
 - By hand on each phone: crisis, earthquake and unknown tracker alerts,
   and emergency location.
 
@@ -185,6 +186,19 @@ phone-setup pair ADDRESS:PORT      # "Pair device with pairing code" shows both
 phone-setup connect ADDRESS:PORT   # the port of the main screen: another one
 phone-setup
 ```
+
+A phone that already allowed this computer over USB needs no `pair`. It
+also works over Tailscale.
+
+Tried in December 2026 on two RugKing 4 Pro (Android 16):
+
+| Phone | First run | Second run | After a restart |
+|---|---|---|---|
+| Set by hand before, USB | 1 changed (wallpaper) | 0 changed | notification access came back |
+| Same phone, Wi-Fi, 3 settings altered | 3 changed, 11 s | 0 changed, 1 s | not tried |
+| New, just enrolled, USB | 22 changed, 38 s | 0 changed | notification access came back |
+
+Not tried: `pair` with a code, several phones at once, a phone with a PIN.
 
 ## Put it on a phone with MDMesh
 
