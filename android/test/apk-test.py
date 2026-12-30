@@ -409,14 +409,14 @@ def png(width, height):
 
 
 def setup():
-    """The first run sets everything, the second changes nothing, the third repairs one setting."""
+    """The first run sets everything, the second changes nothing, the third repairs one setting, --done closes the phone."""
     picture = OUT / "wallpaper.png"
     picture.write_bytes(png(720, 1280))
     command = ["phone-setup", "--any", "--phone", SERIAL, "--wallpaper", picture]
     env = {**ENV, "PHONE_SETUP_ADB": str(SDK / "platform-tools/adb")}
 
-    def run(expected):
-        done = subprocess.run(command, env=env, capture_output=True, text=True, timeout=300)
+    def run(expected, *more):
+        done = subprocess.run([*command, *more], env=env, capture_output=True, text=True, timeout=300)
         (OUT / "phone-setup.txt").write_text(done.stdout + done.stderr)
         if done.returncode or not re.search(expected, done.stdout):
             wrong = [line.strip() for line in done.stdout.splitlines() if "FAIL" in line or "changed" in line]
@@ -428,6 +428,7 @@ def setup():
     run(r": OK, 1 changed")
     if "systems.external.setup" in shell("pm list packages"):
         raise Failure("the wallpaper app is still installed")
+    run(r"changed +debugging off", "--done")  # last: nothing reaches the phone after it
 
 
 # The web tests run first: they use the phone's mobile data, and the joined Wi-Fi has no internet.
