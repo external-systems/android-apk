@@ -149,6 +149,7 @@ USB or Wi-Fi, on every connected phone at once:
 ```sh
 phone-setup --check    # what differs; changes nothing
 phone-setup            # set it
+phone-setup --done     # set it, then turn USB and Wireless debugging off
 ```
 
 It sets the wallpaper (home and lock screen), full brightness, a 30 minute
@@ -176,7 +177,13 @@ Per phone, after enrollment:
 1. Leave the kiosk. **Settings → About phone**: tap **Build number** 7
    times. **Developer options**: turn on **USB debugging**.
 2. Plug it in with a cable that carries data, and tap **Allow**.
-3. Run `phone-setup`, then turn **USB debugging** off.
+3. Run `phone-setup`, and set the settings above by hand.
+4. Run `phone-setup --done`.
+
+!!! warning "Never give a driver a phone with debugging on"
+    USB debugging works in the kiosk too, and goes around it: a computer
+    the phone allows can install apps and change settings. `--done` turns
+    it off, but only when everything before it went well.
 
 Over Wi-Fi, with the phone and the computer on the same network, turn on
 **Wireless debugging** instead and open its screen:

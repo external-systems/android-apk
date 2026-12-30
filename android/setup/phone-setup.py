@@ -2,6 +2,7 @@
 
 phone-setup                      set up the connected phones (USB or Wi-Fi)
 phone-setup --check              only say what differs, change nothing
+phone-setup --done               the same setup, then USB and Wireless debugging off
 phone-setup pair ADDRESS:PORT    pair a phone over Wi-Fi (asks for its code)
 phone-setup connect ADDRESS:PORT connect to a paired phone over Wi-Fi
 
@@ -59,7 +60,7 @@ NAVBAR = "com.android.internal.systemui.navbar"
 
 BY_HAND = """Still by hand on each phone, no command reaches them:
   crisis alerts, earthquake alerts, unknown tracker alerts, emergency location
-When a phone is done: turn USB debugging (and Wireless debugging) off."""
+Then: phone-setup --done, which turns USB and Wireless debugging off."""
 
 
 class Failure(Exception):
@@ -181,6 +182,24 @@ class Phone:
         self.shell(f"settings put global {MARK} {digest}-{new}")
         self.say("changed", "wallpaper")
 
+    def close(self):
+        """Debugging off. The phone stops answering, and that is the proof."""
+        if self.failed:
+            self.say("skipped", "debugging off", "something failed, so the phone stays reachable")
+            return
+        # USB last: it ends this connection.
+        adb("shell", "settings put global adb_wifi_enabled 0; settings put global adb_enabled 0", serial=self.serial)
+        for _ in range(10):
+            time.sleep(2)
+            try:
+                code, text = adb("shell", "echo here", serial=self.serial, timeout=10)
+            except Failure:
+                continue
+            if code and "here" not in text:
+                self.say("changed", "debugging off")
+                return
+        self.say("FAIL", "debugging off", "the phone still answers")
+
     def run(self, options):
         try:
             self.brand = self.shell("getprop ro.product.brand").lower()
@@ -189,6 +208,8 @@ class Phone:
                 raise Failure("MDMesh does not manage this phone: nothing changed (--any sets it up anyway)")
             self.settle(options.check)
             self.wallpaper(options.wallpaper, options.check)
+            if options.done:
+                self.close()
         except Failure as failure:
             self.say("FAIL", "phone", str(failure))
         return self
@@ -244,11 +265,14 @@ def main():
     parser.add_argument("action", nargs="?", choices=["pair", "connect"])
     parser.add_argument("address", nargs="?", metavar="ADDRESS:PORT")
     parser.add_argument("--check", action="store_true", help="change nothing")
+    parser.add_argument("--done", action="store_true", help="turn debugging off at the end, when all went well")
     parser.add_argument("--any", action="store_true", help="also phones MDMesh does not manage")
     parser.add_argument("--phone", action="append", metavar="SERIAL", help="only this one (repeat for more)")
     parser.add_argument("--wallpaper", type=Path, metavar="FILE", help="default: the BFS picture",
                         default=os.environ.get("PHONE_SETUP_WALLPAPER"))
     options = parser.parse_args()
+    if options.done and (options.check or options.action):
+        parser.error("--done goes with a setup, not with --check, pair or connect")
     try:
         if options.action:
             wireless(options.action, options.address)
@@ -266,7 +290,9 @@ def main():
                 phone.report()
     for problem in problems:
         print(f"\nphone {problem}")
-    if phones and not options.check:
+    if phones and options.done:
+        print("\nTo reach a phone again: Developer options, USB debugging on.")
+    elif phones and not options.check:
         print(f"\n{BY_HAND}")
     sys.exit(bool(problems) or any(phone.failed for phone in phones))
 
