@@ -2,7 +2,8 @@
 # locked-down WebView of android/package.nix: `apk` (the demo, this repo's
 # docs site), `apk-netsam` (a pilot for bfsapps.netsam.com) and
 # `apk-netsam-dev` (the same for bfsdev.netsam.com). `apk-wifi` is no site:
-# it lets a kiosk's user join a Wi-Fi network (android/wifi).
+# it lets a kiosk's user join a Wi-Fi network (android/wifi). `phone-setup`
+# is a command for this computer: a phone's Android settings (android/setup).
 {
   inputs,
   lib,
@@ -91,11 +92,15 @@
       appName = "Wi-Fi";
     };
 
+    phone-setup = pkgs.callPackage (self + /android/setup/package.nix) {
+      buildArgs = buildArgs // {inherit (androidPkgs) androidenv;};
+    };
+
     # `apk-test`, in legacyPackages: neither `check` nor a build of all
     # packages should fetch an emulator.
     apk-test = pkgs.callPackage (self + /android/test/package.nix) {
       inherit (androidPkgs) androidenv;
-      inherit buildArgs;
+      inherit buildArgs phone-setup;
       apks = {
         # The Netsam options on a site of ours: tests leave the live one alone.
         web = mkNetsamApk {
@@ -110,11 +115,11 @@
   in
     lib.mkIf (system == "x86_64-linux") {
       packages = {
-        inherit apk apk-netsam apk-netsam-dev apk-wifi;
+        inherit apk apk-netsam apk-netsam-dev apk-wifi phone-setup;
         default = apk;
       };
       legacyPackages = {inherit apk-test;};
-      # `check` builds every APK before every push.
-      checks = {inherit apk apk-netsam apk-netsam-dev apk-wifi;};
+      # `check` builds all of them before every push.
+      checks = {inherit apk apk-netsam apk-netsam-dev apk-wifi phone-setup;};
     };
 }

@@ -1,11 +1,12 @@
-"""apk-test [web|wifi]...: the APKs in an Android emulator, locked in a kiosk.
+"""apk-test [web|wifi|setup]...: the APKs in an Android emulator, locked in a kiosk.
 
 web   A build with the Netsam apps' options, on this repo's own docs site
       instead of their login page: the photo button, a file field, links, the
       map link.
 wifi  Joining a network with a wrong and a right password, Wi-Fi off and on.
+setup  phone-setup on the new phone: the first run changes it, the second nothing.
 
-Needs KVM and the internet, and takes a few minutes. No test named: both.
+Needs KVM and the internet, and takes a few minutes. No test named: all.
 The screen and log of each failure and the emulator's log are in .apk-tests/.
 """
 
@@ -21,6 +22,7 @@ import subprocess
 import sys
 import time
 import urllib.request
+import zlib
 from pathlib import Path
 
 PORT = 5580
@@ -395,13 +397,46 @@ def wifi():
         raise Failure("the kiosk lock is gone")
 
 
+def png(width, height):
+    """A blue picture."""
+
+    def chunk(kind, data):
+        return struct.pack(">I", len(data)) + kind + data + struct.pack(">I", zlib.crc32(kind + data))
+
+    rows = (b"\0" + b"\x10\x40\xc0" * width) * height
+    header = struct.pack(">IIBBBBB", width, height, 8, 2, 0, 0, 0)
+    return b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", header) + chunk(b"IDAT", zlib.compress(rows)) + chunk(b"IEND", b"")
+
+
+def setup():
+    """The first run sets everything, the second changes nothing, the third repairs one setting."""
+    picture = OUT / "wallpaper.png"
+    picture.write_bytes(png(720, 1280))
+    command = ["phone-setup", "--any", "--phone", SERIAL, "--wallpaper", picture]
+    env = {**ENV, "PHONE_SETUP_ADB": str(SDK / "platform-tools/adb")}
+
+    def run(expected):
+        done = subprocess.run(command, env=env, capture_output=True, text=True, timeout=300)
+        (OUT / "phone-setup.txt").write_text(done.stdout + done.stderr)
+        if done.returncode or not re.search(expected, done.stdout):
+            wrong = [line.strip() for line in done.stdout.splitlines() if "FAIL" in line or "changed" in line]
+            raise Failure(f"no {expected!r}: {' | '.join(wrong) or done.stderr[-300:]}")
+
+    run(r"changed +wallpaper")
+    run(r": OK, 0 changed")
+    shell("settings put system accelerometer_rotation 1")
+    run(r": OK, 1 changed")
+    if "systems.external.setup" in shell("pm list packages"):
+        raise Failure("the wallpaper app is still installed")
+
+
 # The web tests run first: they use the phone's mobile data, and the joined Wi-Fi has no internet.
-TESTS = {"web": [photo, file, links, maps], "wifi": [wifi]}
+TESTS = {"web": [photo, file, links, maps], "wifi": [wifi], "setup": [setup]}
 
 
 def main():
     parser = argparse.ArgumentParser(prog="apk-test", description=__doc__, formatter_class=argparse.RawTextHelpFormatter)
-    parser.add_argument("groups", nargs="*", metavar="web|wifi")
+    parser.add_argument("groups", nargs="*", metavar="web|wifi|setup")
     groups = parser.parse_args().groups or list(TESTS)
     if set(groups) - set(TESTS):
         parser.error(f"no test {' '.join(sorted(set(groups) - set(TESTS)))}")
